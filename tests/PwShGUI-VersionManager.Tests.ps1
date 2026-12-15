@@ -14,7 +14,7 @@
 BeforeAll {
     $modulePath = Join-Path $PSScriptRoot '..\modules\PwShGUI-VersionManager.psm1'
     Import-Module $modulePath -Force -DisableNameChecking
-    $testWorkspace = Join-Path $env:TEMP 'PwShGUI-VersionManager-Tests'
+    $testWorkspace = Join-Path ([System.IO.Path]::GetTempPath()) 'PwShGUI-VersionManager-Tests'
     if (Test-Path $testWorkspace) { Remove-Item $testWorkspace -Recurse -Force }
     New-Item -ItemType Directory -Path $testWorkspace -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $testWorkspace 'temp') -Force | Out-Null
@@ -23,7 +23,7 @@ BeforeAll {
 }
 
 AfterAll {
-    $testWorkspace = Join-Path $env:TEMP 'PwShGUI-VersionManager-Tests'
+    $testWorkspace = Join-Path ([System.IO.Path]::GetTempPath()) 'PwShGUI-VersionManager-Tests'
     if (Test-Path $testWorkspace) { Remove-Item $testWorkspace -Recurse -Force }
 }
 
@@ -82,7 +82,7 @@ Describe 'Format-VersionTag' {
 
 Describe 'Get-FileVersion / Set-FileVersion' {
     BeforeEach {
-        $testFile = Join-Path $env:TEMP "version-test-$(Get-Random).psm1"
+        $testFile = Join-Path ([System.IO.Path]::GetTempPath()) "version-test-$(Get-Random).psm1"
         Set-Content -Path $testFile -Value "# VersionTag: 2605.B5.V46.0`nfunction Test-Something { }" -Encoding UTF8
     }
 
@@ -105,7 +105,7 @@ Describe 'Get-FileVersion / Set-FileVersion' {
 
 Describe 'Step-MinorVersion' {
     BeforeEach {
-        $testFile = Join-Path $env:TEMP "step-minor-test-$(Get-Random).psm1"
+        $testFile = Join-Path ([System.IO.Path]::GetTempPath()) "step-minor-test-$(Get-Random).psm1"
         Set-Content -Path $testFile -Value "# VersionTag: 2605.B5.V46.0`nfunction Test-Bump { }" -Encoding UTF8
     }
 
@@ -149,7 +149,7 @@ Describe 'CPSR Action Persistence' {
 
 Describe 'Save-PipelineEpoch / Get-LatestEpoch' {
     It 'Saves epoch JSON and returns path' {
-        $ws = Join-Path $env:TEMP 'PwShGUI-VersionManager-Tests'
+        $ws = Join-Path ([System.IO.Path]::GetTempPath()) 'PwShGUI-VersionManager-Tests'
         $result = Save-PipelineEpoch -WorkspacePath $ws -Phase 'TestPhase' -Description 'Test epoch'
         $result.epochId | Should -Not -BeNullOrEmpty
         $result.path | Should -Not -BeNullOrEmpty
@@ -157,7 +157,7 @@ Describe 'Save-PipelineEpoch / Get-LatestEpoch' {
     }
 
     It 'Epoch JSON contains required fields' {
-        $ws = Join-Path $env:TEMP 'PwShGUI-VersionManager-Tests'
+        $ws = Join-Path ([System.IO.Path]::GetTempPath()) 'PwShGUI-VersionManager-Tests'
         $result = Save-PipelineEpoch -WorkspacePath $ws -Phase 'FieldCheck' -Description 'Fields test'
         $epoch = Get-Content $result.path -Raw | ConvertFrom-Json
         $epoch.epochId | Should -Not -BeNullOrEmpty
@@ -167,7 +167,7 @@ Describe 'Save-PipelineEpoch / Get-LatestEpoch' {
     }
 
     It 'Get-LatestEpoch returns most recent' {
-        $ws = Join-Path $env:TEMP 'PwShGUI-VersionManager-Tests'
+        $ws = Join-Path ([System.IO.Path]::GetTempPath()) 'PwShGUI-VersionManager-Tests'
         $result = Get-LatestEpoch -WorkspacePath $ws
         $result | Should -Not -BeNullOrEmpty
     }

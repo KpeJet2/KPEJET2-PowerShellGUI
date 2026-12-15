@@ -20,7 +20,7 @@ BeforeAll {
     Import-Module $ModulePath -Force
 
     # Use a throwaway temp directory for all vault I/O
-    $script:TempVault = Join-Path $env:TEMP "ConvoVaultTest-$(Get-Random)"
+    $script:TempVault = Join-Path ([System.IO.Path]::GetTempPath()) "ConvoVaultTest-$(Get-Random)"
     New-Item -Path $script:TempVault -ItemType Directory -Force | Out-Null
 }
 

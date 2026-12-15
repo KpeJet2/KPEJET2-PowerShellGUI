@@ -339,10 +339,10 @@ Describe 'Export-CertToVault' -Skip:(-not $script:WindowsPlatform) {
     }
 
     It 'Does not write raw PFX bytes to temp/ or cwd when vault is available' {
-        $before = Get-ChildItem (Join-Path $env:TEMP '*.pfx') -ErrorAction SilentlyContinue
+        $before = Get-ChildItem (Join-Path ([System.IO.Path]::GetTempPath()) '*.pfx') -ErrorAction SilentlyContinue
         Mock Set-VaultSecret { return $true } -ModuleName PKIChainManager
         Export-CertToVault -PfxPath $script:vaultRootR.PfxPath -VaultItemName 'TestRootCA2'
-        $after = Get-ChildItem (Join-Path $env:TEMP '*.pfx') -ErrorAction SilentlyContinue
+        $after = Get-ChildItem (Join-Path ([System.IO.Path]::GetTempPath()) '*.pfx') -ErrorAction SilentlyContinue
         @($after).Count | Should -Be @($before).Count -Because 'No plaintext PFX should be written to temp when vault is available'
     }
 }

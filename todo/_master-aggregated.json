@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema": "CronAiAthon-MasterToDo/1.0",
-    "generated": "2026-11-26T13:50:02.9740727Z",
+    "generated": "2026-12-15T13:32:40.4269235Z",
     "totalItems": 1743,
     "byType": {
       "FeatureRequest": 7,
@@ -7941,7 +7941,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.0535602Z",
+      "created": "2026-12-15T13:32:31.4538492Z",
       "modified": "2026-05-06T17:28:18.8542535Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -7969,7 +7969,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.0574047Z",
+      "created": "2026-12-15T13:32:31.4585177Z",
       "modified": "2026-05-06T17:28:18.8542535Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9089,7 +9089,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1118219Z",
+      "created": "2026-12-15T13:32:31.4938445Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9103,7 +9103,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1122779Z",
+      "created": "2026-12-15T13:32:31.4942084Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9117,7 +9117,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1126939Z",
+      "created": "2026-12-15T13:32:31.4946116Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9131,7 +9131,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1131079Z",
+      "created": "2026-12-15T13:32:31.4949528Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9159,7 +9159,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1139304Z",
+      "created": "2026-12-15T13:32:31.4956277Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9173,7 +9173,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1143439Z",
+      "created": "2026-12-15T13:32:31.4959472Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9187,7 +9187,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1147601Z",
+      "created": "2026-12-15T13:32:31.4962651Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -9201,7 +9201,7 @@
       "status": "IN_PROGRESS",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.1152731Z",
+      "created": "2026-12-15T13:32:31.4966342Z",
       "modified": "2026-05-14T20:42:29.8231546Z",
       "sessionModCount": 0,
       "origin": "pipeline"
@@ -13023,8 +13023,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2730828Z",
-      "modified": "2026-11-26T13:49:58.2731675Z",
+      "created": "2026-12-15T13:32:31.6119630Z",
+      "modified": "2026-12-15T13:32:31.6120602Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13037,8 +13037,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2748949Z",
-      "modified": "2026-11-26T13:49:58.2750396Z",
+      "created": "2026-12-15T13:32:31.6123943Z",
+      "modified": "2026-12-15T13:32:31.6124497Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13065,8 +13065,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2758962Z",
-      "modified": "2026-11-26T13:49:58.2759541Z",
+      "created": "2026-12-15T13:32:31.6130611Z",
+      "modified": "2026-12-15T13:32:31.6131173Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13079,8 +13079,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2763583Z",
-      "modified": "2026-11-26T13:49:58.2764125Z",
+      "created": "2026-12-15T13:32:31.6134478Z",
+      "modified": "2026-12-15T13:32:31.6135429Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13093,8 +13093,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2768117Z",
-      "modified": "2026-11-26T13:49:58.2768645Z",
+      "created": "2026-12-15T13:32:31.6138553Z",
+      "modified": "2026-12-15T13:32:31.6139040Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13107,8 +13107,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2772634Z",
-      "modified": "2026-11-26T13:49:58.2773170Z",
+      "created": "2026-12-15T13:32:31.6141929Z",
+      "modified": "2026-12-15T13:32:31.6142398Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13121,8 +13121,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2777333Z",
-      "modified": "2026-11-26T13:49:58.2777860Z",
+      "created": "2026-12-15T13:32:31.6145945Z",
+      "modified": "2026-12-15T13:32:31.6146483Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13135,8 +13135,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2781822Z",
-      "modified": "2026-11-26T13:49:58.2782360Z",
+      "created": "2026-12-15T13:32:31.6149515Z",
+      "modified": "2026-12-15T13:32:31.6149991Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13149,8 +13149,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2786330Z",
-      "modified": "2026-11-26T13:49:58.2786856Z",
+      "created": "2026-12-15T13:32:31.6152811Z",
+      "modified": "2026-12-15T13:32:31.6153572Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -13163,8 +13163,8 @@
       "status": "OPEN",
       "source": "CronAiAthon-Scheduler",
       "category": "SchedulerFailure",
-      "created": "2026-11-26T13:49:58.2792103Z",
-      "modified": "2026-11-26T13:49:58.2792663Z",
+      "created": "2026-12-15T13:32:31.6156725Z",
+      "modified": "2026-12-15T13:32:31.6157322Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14717,8 +14717,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Pipeline",
-      "created": "2026-11-26T13:49:58.3591373Z",
-      "modified": "2026-11-26T13:49:58.3592195Z",
+      "created": "2026-12-15T13:32:31.6920628Z",
+      "modified": "2026-12-15T13:32:31.6921429Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14731,8 +14731,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Pipeline",
-      "created": "2026-11-26T13:49:58.3596371Z",
-      "modified": "2026-11-26T13:49:58.3596890Z",
+      "created": "2026-12-15T13:32:31.6924906Z",
+      "modified": "2026-12-15T13:32:31.6925413Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14745,8 +14745,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Quality",
-      "created": "2026-11-26T13:49:58.3600974Z",
-      "modified": "2026-11-26T13:49:58.3601520Z",
+      "created": "2026-12-15T13:32:31.6928356Z",
+      "modified": "2026-12-15T13:32:31.6928868Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14759,8 +14759,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Coverage",
-      "created": "2026-11-26T13:49:58.3605636Z",
-      "modified": "2026-11-26T13:49:58.3606140Z",
+      "created": "2026-12-15T13:32:31.6931669Z",
+      "modified": "2026-12-15T13:32:31.6932127Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14773,8 +14773,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Quality",
-      "created": "2026-11-26T13:49:58.3610236Z",
-      "modified": "2026-11-26T13:49:58.3610751Z",
+      "created": "2026-12-15T13:32:31.6935632Z",
+      "modified": "2026-12-15T13:32:31.6936135Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14787,8 +14787,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Performance",
-      "created": "2026-11-26T13:49:58.3614858Z",
-      "modified": "2026-11-26T13:49:58.3615377Z",
+      "created": "2026-12-15T13:32:31.6939634Z",
+      "modified": "2026-12-15T13:32:31.6940146Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -14801,8 +14801,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Quality",
-      "created": "2026-11-26T13:49:58.3619360Z",
-      "modified": "2026-11-26T13:49:58.3619863Z",
+      "created": "2026-12-15T13:32:31.6943339Z",
+      "modified": "2026-12-15T13:32:31.6943955Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -18945,8 +18945,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "BugFix",
-      "created": "2026-11-26T13:49:58.5345211Z",
-      "modified": "2026-11-26T13:49:58.5345998Z",
+      "created": "2026-12-15T13:32:31.8031517Z",
+      "modified": "2026-12-15T13:32:31.8032350Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -18959,8 +18959,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "Pipeline",
-      "created": "2026-11-26T13:49:58.5350939Z",
-      "modified": "2026-11-26T13:49:58.5351456Z",
+      "created": "2026-12-15T13:32:31.8035710Z",
+      "modified": "2026-12-15T13:32:31.8036205Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
@@ -18973,8 +18973,8 @@
       "status": "DONE",
       "source": "agent",
       "category": "BugFix",
-      "created": "2026-11-26T13:49:58.5355617Z",
-      "modified": "2026-11-26T13:49:58.5356130Z",
+      "created": "2026-12-15T13:32:31.8038911Z",
+      "modified": "2026-12-15T13:32:31.8039360Z",
       "sessionModCount": 0,
       "origin": "pipeline"
     },
