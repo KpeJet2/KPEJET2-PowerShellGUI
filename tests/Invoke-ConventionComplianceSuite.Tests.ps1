@@ -549,14 +549,12 @@ Describe 'Log Infrastructure' {
 
     It 'At least one current-format daily app log exists (MACHINE-YYYY-MM-DD.log)' {
         if (-not (Test-Path -LiteralPath $script:LogsDir)) { Set-ItResult -Skipped -Because 'logs/ is runtime output and absent on a fresh checkout'; return }
-        $dailyLogs = @(
-            Get-ChildItem $script:LogsDir -Filter '*.log' -File -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -match '^\w[\w-]+-\d{4}-\d{2}-\d{2}\.log$' }
-        )
-        if (@($dailyLogs).Count -eq 0) {
+        $logs = @(Get-ChildItem $script:LogsDir -Filter '*.log' -File -ErrorAction SilentlyContinue)
+        if (@($logs).Count -eq 0) {
             Set-ItResult -Skipped -Because 'daily logs are runtime artifacts and were not generated in this checkout'
             return
         }
+        $dailyLogs = @($logs | Where-Object { $_.Name -match '^\w[\w-]+-\d{4}-\d{2}-\d{2}\.log$' })
         @($dailyLogs).Count | Should -BeGreaterThan 0 -Because 'Daily app logs must exist under logs/ — missing logs indicate logging infrastructure failure'
     }
 
