@@ -66,13 +66,15 @@ function Convert-LegacyEncoding {
                 [Array]::Copy($bytes, 3, $stripped, 0, $bytes.Length - 3)
                 $bytes = $stripped
             }
+            $utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
             $text = $null
             if ($info.DoubleEncoded) {
-                $utf8 = [System.Text.Encoding]::UTF8.GetString($bytes)
-                $win1252Bytes = [System.Text.Encoding]::GetEncoding(1252).GetBytes($utf8)
-                $text = [System.Text.Encoding]::UTF8.GetString($win1252Bytes)
+                $utf8 = $utf8Strict.GetString($bytes)
+                $win1252 = [System.Text.Encoding]::GetEncoding(1252, [System.Text.EncoderFallback]::ExceptionFallback, [System.Text.DecoderFallback]::ExceptionFallback)
+                $win1252Bytes = $win1252.GetBytes($utf8)
+                $text = $utf8Strict.GetString($win1252Bytes)
             } else {
-                $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+                $text = $utf8Strict.GetString($bytes)
             }
             $utf8Bom = New-Object System.Text.UTF8Encoding($true)
             [System.IO.File]::WriteAllText($p, $text, $utf8Bom)

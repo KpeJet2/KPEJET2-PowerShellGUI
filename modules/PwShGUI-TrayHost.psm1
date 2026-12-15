@@ -1,4 +1,4 @@
-# VersionTag: 2607.B7.V53.0
+﻿# VersionTag: 2607.B7.V53.0
 # SupportPS5.1: YES(As of: 2026-04-21)
 # SupportsPS7.6: YES(As of: 2026-04-21)
 # SupportPS5.1TestedDate: 2026-04-21
@@ -505,7 +505,7 @@ function Get-TrayServiceConfig {
         [switch]$AsHashtable
     )
 
-    $configPath = Join-Path $WorkspacePath 'config' 'tray-service-config.json'
+    $configPath = Join-Path (Join-Path $WorkspacePath 'config') 'tray-service-config.json'
     if (-not (Test-Path -LiteralPath $configPath)) {
         return $null
     }
@@ -576,7 +576,7 @@ function Get-DocumentShortcuts {
     if ($null -eq $SearchRoots -or @($SearchRoots).Count -eq 0) {
         $SearchRoots = switch ($DocumentType) {
             'XHTML' { @(
-                (Join-Path $WorkspacePath 'scripts' 'XHTML-Checker'),
+                (Join-Path (Join-Path $WorkspacePath 'scripts') 'XHTML-Checker'),
                 (Join-Path $WorkspacePath '~README.md')
             )}
             'Markdown' { @((Join-Path $WorkspacePath '~README.md')) }

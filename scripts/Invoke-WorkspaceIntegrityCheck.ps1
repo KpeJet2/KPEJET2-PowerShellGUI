@@ -104,8 +104,8 @@ Write-Host "Mode: $Mode | Path: $WorkspacePath" -ForegroundColor Gray
 if (-not $SkipDynaManifest) {
     Write-Host "`n[1/6] DynaManifest Validation..." -ForegroundColor Cyan
 
-    $manifestPath = Join-Path $WorkspacePath 'config' 'dynamic-manifest.json'
-    $validatorPath = Join-Path $WorkspacePath 'scripts' 'Invoke-DynaManifestValidation.ps1'
+    $manifestPath = Join-Path (Join-Path $WorkspacePath 'config') 'dynamic-manifest.json'
+    $validatorPath = Join-Path (Join-Path $WorkspacePath 'scripts') 'Invoke-DynaManifestValidation.ps1'
 
     if ((Test-Path $manifestPath) -and (Test-Path $validatorPath)) {
         try {
@@ -178,7 +178,7 @@ if ($missingVersions.Count -gt 0 -or $malformedVersions.Count -gt 0) {
 # ── Section 3: File Integrity (Hashes) ────────────────────────────────────────────────────
 Write-Host "`n[3/6] File Integrity (Hashes)..." -ForegroundColor Cyan
 
-$manifestPath = Join-Path $WorkspacePath 'config' 'dynamic-manifest.json'
+$manifestPath = Join-Path (Join-Path $WorkspacePath 'config') 'dynamic-manifest.json'
 if (Test-Path $manifestPath) {
     try {
         $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -212,7 +212,7 @@ if (Test-Path $manifestPath) {
 if (-not $SkipSinScan) {
     Write-Host "`n[4/6] SIN Pattern Compliance..." -ForegroundColor Cyan
 
-    $sinScanPath = Join-Path $WorkspacePath 'scripts' 'Invoke-SINPatternScanner.ps1'
+    $sinScanPath = Join-Path (Join-Path $WorkspacePath 'scripts') 'Invoke-SINPatternScanner.ps1'
     if (Test-Path $sinScanPath) {
         Write-Host "  Running SIN pattern scanner..." -ForegroundColor Gray
         $report.sections.sinPatterns = @{ Status = 'PASS'; Message = 'SIN scan available (run separately)' }
