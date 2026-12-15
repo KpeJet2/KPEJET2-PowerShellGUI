@@ -625,7 +625,7 @@ Describe 'PwShGUI-Theme Module' -Tag 'Theme' {
 
     It 'Set-ModernDgvStyle styles a DataGridView' -Skip:(-not $script:ThemeLoaded) {
         $dgv = [System.Windows.Forms.DataGridView]::new()
-        { Set-ModernDgvStyle -Grid $dgv } | Should -Not -Throw
+        { Set-ModernDgvStyle -Dgv $dgv } | Should -Not -Throw
         $dgv.Dispose()
     }
 
