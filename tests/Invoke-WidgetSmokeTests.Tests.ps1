@@ -1,4 +1,4 @@
-# VersionTag: 2607.B7.V53.0
+﻿# VersionTag: 2607.B7.V53.0
 # SupportPS5.1: null
 # SupportsPS7.6: null
 # SupportPS5.1TestedDate: null
@@ -48,8 +48,6 @@ BeforeDiscovery {
 
     # -Skip conditions are evaluated at discovery, so the Theme gate must be set here (WinForms is Windows-only).
     $script:ThemeLoaded = (Test-Path -LiteralPath (Join-Path $script:ModDir 'PwShGUI-Theme.psm1')) -and
-        ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)
-    $script:MCPLoaded = (Test-Path -LiteralPath (Join-Path $script:ScDir 'Show-MCPServiceConfig.ps1')) -and
         ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)
 
     $script:ModuleNames = @(Get-ChildItem -Path $script:ModDir -Filter '*.psm1' -File -ErrorAction SilentlyContinue |
@@ -667,61 +665,58 @@ Describe 'Sub-Tool Script Parse & Primary Functions' -Tag 'ScriptParse' {
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # 13. MCP SERVICE CONFIG
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Describe 'MCP Service Config Functions' -Tag 'MCP' {
+Describe 'MCP Service Config Functions' -Tag 'MCP' -Skip:(-not $script:WindowsUi) {
 
     BeforeAll {
-        $mcpScript = (Join-Path $script:ScDir 'Show-MCPServiceConfig.ps1')
-        $script:MCPLoaded = (Test-Path $mcpScript) -and
-            ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)
-        if ($script:MCPLoaded) {
-            . $mcpScript
-        }
+        . (Join-Path $script:ScDir 'Show-MCPServiceConfig.ps1')
+        $configDir = Join-Path $TestDrive '.vscode'
+        New-Item -ItemType Directory -Path $configDir -Force | Out-Null
+        $configPath = Join-Path $configDir 'mcp.json'
+        '{"servers":{"example":{"type":"stdio"}}}' | Set-Content -LiteralPath $configPath -Encoding UTF8
     }
 
-    It 'Get-MCPConfigPath returns a path' -Skip:(-not $script:MCPLoaded) {
-        $path = Get-MCPConfigPath
-        $path | Should -Not -BeNullOrEmpty
+    It 'Get-MCPConfigPath resolves the project config' {
+        Get-MCPConfigPath -ProjectRoot $TestDrive | Should -Be $configPath
     }
 
-    It 'Read-MCPConfig returns config object or null' -Skip:(-not $script:MCPLoaded) {
-        { Read-MCPConfig } | Should -Not -Throw
+    It 'Read-MCPConfig reads the configured servers' {
+        $config = Read-MCPConfig -ConfigPath $configPath
+        $config.servers.example.type | Should -Be 'stdio'
     }
 
-    It 'Backup-MCPConfig does not throw' -Skip:(-not $script:MCPLoaded) {
-        { Backup-MCPConfig } | Should -Not -Throw
+    It 'Backup-MCPConfig copies the config to the backup directory' {
+        $backupDir = Join-Path $TestDrive 'backups'
+        $backup = Backup-MCPConfig -ConfigPath $configPath -BackupDir $backupDir
+        Split-Path -Parent $backup | Should -Be $backupDir
+        Get-Content -LiteralPath $backup -Raw | Should -Be (Get-Content -LiteralPath $configPath -Raw)
     }
 }
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # 14. SCAN DASHBOARD
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Describe 'Scan Dashboard Functions' -Tag 'ScanDashboard' {
+Describe 'Scan Dashboard Functions' -Tag 'ScanDashboard' -Skip:(-not $script:WindowsUi) {
 
     BeforeAll {
-        $sdScript = (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
-        $script:SDLoaded = $false
-        if (Test-Path $sdScript) {
-            . $sdScript
-            $script:SDLoaded = $true
-        }
+        . (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
+        $testDef = @{ Pattern = 'test-*.json'; Prefix = 'test'; LiveOnly = $false; Exclude = @(); Related = @() }
     }
 
-    It 'Get-ScanFiles does not throw' -Skip:(-not $script:SDLoaded) {
-        $testDef = @{ Name='Test'; Script='test.ps1'; Prefix='test'; Pattern='test-*.json'; Formats=@('json') }
-        { Get-ScanFiles -Def $testDef -ReportPath (Join-Path $script:WS '~REPORTS') } | Should -Not -Throw
+    It 'Get-ScanFiles finds matching reports' {
+        '{}' | Set-Content -LiteralPath (Join-Path $TestDrive 'test-report.json') -Encoding UTF8
+        (Get-ScanFiles -Def $testDef -ReportPath $TestDrive).Name | Should -Be 'test-report.json'
     }
 
-    It 'Get-ScansetDiskSize handles missing files' -Skip:(-not $script:SDLoaded) {
-        $testDef = @{ Name='Test'; Script='test.ps1'; Prefix='nonexistent'; Pattern='nonexistent-*.json'; Formats=@('json') }
-        { Get-ScansetDiskSize -Def $testDef -ReportPath (Join-Path $script:WS '~REPORTS') } | Should -Not -Throw
+    It 'Get-ScansetDiskSize handles missing files' {
+        Get-ScansetDiskSize -Def $testDef -ReportPath (Join-Path $TestDrive 'missing') | Should -Be 0
     }
 
-    It 'Extract-Timestamp extracts yyyyMMdd-HHmmss pattern' -Skip:(-not $script:SDLoaded) {
+    It 'Extract-Timestamp extracts yyyyMMdd-HHmmss pattern' {
         $result = Extract-Timestamp 'orphan-audit-20260328-123456.json'
         $result | Should -Be '20260328-123456'
     }
 
-    It 'All scan scripts referenced in ScanSetDefs exist' -Skip:(-not $script:SDLoaded) {
+    It 'All scan scripts referenced in ScanSetDefs exist' {
         $scriptsDir = $script:ScDir
         foreach ($def in $script:ScanSetDefs) {
             $path = Join-Path $scriptsDir $def.Script
@@ -733,25 +728,18 @@ Describe 'Scan Dashboard Functions' -Tag 'ScanDashboard' {
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # 15. APP TEMPLATE MANAGER
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Describe 'App Template Manager Functions' -Tag 'AppTemplate' {
+Describe 'App Template Manager Functions' -Tag 'AppTemplate' -Skip:(-not $script:WindowsUi) {
 
     BeforeAll {
-        $atmScript = (Join-Path $script:ScDir 'Show-AppTemplateManager.ps1')
-        $script:ATMLoaded = $false
-        if (Test-Path $atmScript) {
-            . $atmScript
-            $script:ATMLoaded = $true
-        }
+        . (Join-Path $script:ScDir 'Show-AppTemplateManager.ps1')
     }
 
-    It 'Compare-VersionStrings compares correctly' -Skip:(-not $script:ATMLoaded) {
-        $result = Compare-VersionStrings -Version1 '1.0.0' -Version2 '2.0.0'
-        $result | Should -BeLessThan 0
+    It 'Compare-VersionStrings rejects a version below the minimum' {
+        Compare-VersionStrings -Current '1.0.0' -Minimum '2.0.0' | Should -BeFalse
     }
 
-    It 'Compare-VersionStrings returns 0 for equal' -Skip:(-not $script:ATMLoaded) {
-        $result = Compare-VersionStrings -Version1 '1.0.0' -Version2 '1.0.0'
-        $result | Should -Be 0
+    It 'Compare-VersionStrings accepts the minimum version' {
+        Compare-VersionStrings -Current '1.0.0' -Minimum '1.0.0' | Should -BeTrue
     }
 }
 

@@ -5,6 +5,8 @@ This changelog is generated from VersionTag headers and commit history.
 
 ## Recent Changes
 
+- **2026-12-15** `feature:stability` `feature:pipeline` Keep logger status objects out of scheduler results and evaluate WinForms smoke-test gates during Pester discovery. The regression checks now compare the returned duration with history and exercise widget helpers with isolated fixtures and their actual parameters.
+
 - **2026-08-03 22:44:43** Baseline refresh (`config/pipeline-refine-baseline-staged.json`, profile=staged): MEDIUM:deprecated-reference: 60 -> 15; MEDIUM:duplicate-function: 0 -> 18
 
 - **2026-08-02 21:00:35** Baseline refresh (`./config/pipeline-refine-baseline-staged.json`, profile=staged): MEDIUM:deprecated-reference: 1 -> 60
