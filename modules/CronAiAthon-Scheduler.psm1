@@ -690,7 +690,7 @@ function Invoke-CronJob {
                                     status     = $status
                                 })
                                 if ($status -ne 'OK') {
-                                    Write-CronLog -Message "CertMonitor: $status cert - $($cert.Subject) ($daysLeft days)" -Severity Warning -Source 'CertMonitor'
+                                    $null = Write-CronLog -Message "CertMonitor: $status cert - $($cert.Subject) ($daysLeft days)" -Severity Warning -Source 'CertMonitor'
                                 }
                             } catch { <# skip unreadable cert files - non-fatal #> Write-Verbose -Message ($_.Exception.Message) -Verbose:$false }
                         }
@@ -732,7 +732,7 @@ function Invoke-CronJob {
                             $stillOpen = @($scanResult.findings | Where-Object { $_.title -eq $item.title })
                             if (@($stillOpen).Count -eq 0) {
                                 Update-PipelineItemStatus -WorkspacePath $WorkspacePath -ItemId $item.id -Status 'DONE'
-                                Write-CronLog -Message "TabErrorFix: resolved BUG item [$($item.id)] - $($item.title)" -Severity Informational -Source 'TabErrorFix'
+                                $null = Write-CronLog -Message "TabErrorFix: resolved BUG item [$($item.id)] - $($item.title)" -Severity Informational -Source 'TabErrorFix'
                                 $resolved++
                             }
                         } catch { <# Intentional: per-item failure is non-fatal; continue loop #> Write-Verbose -Message ($_.Exception.Message) -Verbose:$false }
@@ -792,7 +792,7 @@ function Invoke-CronJob {
                         $reportPath = Join-Path $reportDir "autopilot-$(Get-Date -Format 'yyyyMMddHHmm').json"
                         [ordered]@{ timestamp = [datetime]::UtcNow.ToString('o'); suggestion = $suggestion } |
                             ConvertTo-Json -Depth 3 | Set-Content -Path $reportPath -Encoding UTF8
-                        Write-CronLog -Message "AutopilotSuggestion: $suggestion" -Severity Informational -Source 'AutopilotSuggestion'
+                        $null = Write-CronLog -Message "AutopilotSuggestion: $suggestion" -Severity Informational -Source 'AutopilotSuggestion'
                         $result.detail  = "Posted suggestion in $([math]::Round($sw.Elapsed.TotalSeconds,2))s"
                         $result.success = $true
                     } else {
@@ -819,7 +819,7 @@ function Invoke-CronJob {
                         $result.detail  = "ConfigCoverageAudit completed. Review ~REPORTS/ConfigCoverage/ for gaps."
                         $result.success = $true
                         $result.itemsProcessed = 1
-                        Write-CronLog -Message 'ConfigCoverageAudit: audit script executed successfully' -Severity Informational -Source 'ConfigCoverageAudit'
+                        $null = Write-CronLog -Message 'ConfigCoverageAudit: audit script executed successfully' -Severity Informational -Source 'ConfigCoverageAudit'
                     }
                 } catch {
                     $result.errors += "ConfigCoverageAudit: $($_.Exception.Message)"
@@ -843,7 +843,7 @@ function Invoke-CronJob {
                             Set-LocalUser -Name $agentAcct -Password $secPwd
                             Set-VaultItem -Key "svc/$agentAcct" -Value $newPwd
                             $rotated++
-                            Write-CronLog -Message "SecMaint: rotated password for $agentAcct" -Severity Informational -Source 'SecMaint'
+                            $null = Write-CronLog -Message "SecMaint: rotated password for $agentAcct" -Severity Informational -Source 'SecMaint'
                         } catch {
                             [void]$issues.Add("Rotate $agentAcct`: $($_.Exception.Message)")
                         }
@@ -858,7 +858,7 @@ function Invoke-CronJob {
                             Set-LocalUser -Name $svcAcct -Password $secPwd
                             Set-VaultItem -Key "svc/$svcAcct" -Value $newPwd
                             $rotated++
-                            Write-CronLog -Message "SecMaint: rotated password for $svcAcct" -Severity Informational -Source 'SecMaint'
+                            $null = Write-CronLog -Message "SecMaint: rotated password for $svcAcct" -Severity Informational -Source 'SecMaint'
                         } catch {
                             [void]$issues.Add("Rotate $svcAcct`: $($_.Exception.Message)")
                         }
@@ -877,7 +877,7 @@ function Invoke-CronJob {
                             $daysLeft = ([datetime]$cert2.NotAfter - [datetime]::UtcNow).Days
                             if ($daysLeft -lt 30) {
                                 [void]$issues.Add("PSGUICertAdmin cert expires in $daysLeft days - recreate via Security Accounts tab")
-                                Write-CronLog -Message "SecMaint: PSGUICertAdmin cert expires in $daysLeft days" -Severity Warning -Source 'SecMaint'
+                                $null = Write-CronLog -Message "SecMaint: PSGUICertAdmin cert expires in $daysLeft days" -Severity Warning -Source 'SecMaint'
                             }
                         } catch {
                             [void]$issues.Add("Cert validation: $($_.Exception.Message)")
@@ -906,7 +906,7 @@ function Invoke-CronJob {
                         $result.detail  = "PipelineSteer DryRun: FnGaps=$($steerResult.FunctionGapCount) OutlineIssues=$($steerResult.OutlineIssueCount) DotfilesNeeded=$($steerResult.DotfileNeedCount)"
                         $result.success = $true
                         $result.itemsProcessed = $steerResult.FunctionGapCount + $steerResult.OutlineIssueCount + $steerResult.DotfileNeedCount
-                        Write-CronLog -Message "PipelineSteer: DryRun scan complete: $($result.detail)" -Severity Informational -Source 'PipelineSteer'
+                        $null = Write-CronLog -Message "PipelineSteer: DryRun scan complete: $($result.detail)" -Severity Informational -Source 'PipelineSteer'
                     }
                 } catch {
                     $result.errors += "PipelineSteer: $($_.Exception.Message)"
@@ -926,7 +926,7 @@ function Invoke-CronJob {
                         $result.detail  = "PipelineSteerApply: fixed OutlineIssues=$(@($steerResult.OutlineIssues | Where-Object { $_.Fixed }).Count) Dotfiles=$(@($steerResult.DotfilesNeeded | Where-Object { $_.Applied }).Count)"
                         $result.success = $true
                         $result.itemsProcessed = $steerResult.FunctionGapCount + $steerResult.OutlineIssueCount
-                        Write-CronLog -Message "PipelineSteerApply: complete: $($result.detail)" -Severity Informational -Source 'PipelineSteerApply'
+                        $null = Write-CronLog -Message "PipelineSteerApply: complete: $($result.detail)" -Severity Informational -Source 'PipelineSteerApply'
                     }
                 } catch {
                     $result.errors += "PipelineSteerApply: $($_.Exception.Message)"
@@ -959,7 +959,7 @@ function Invoke-CronJob {
                         $result.detail  = "RollbackArchive: exported to $exported location(s)"
                         $result.success = ($result.errors.Count -eq 0)
                         $result.itemsProcessed = $exported
-                        Write-CronLog -Message "RollbackArchive: $exported archive(s) created" -Severity Informational -Source 'RollbackArchive'
+                        $null = Write-CronLog -Message "RollbackArchive: $exported archive(s) created" -Severity Informational -Source 'RollbackArchive'
                     }
                 } catch {
                     $result.errors += "RollbackArchive: $($_.Exception.Message)"
@@ -984,7 +984,7 @@ function Invoke-CronJob {
                         }
                         $result.success        = $true
                         $result.itemsProcessed = 1
-                        Write-CronLog -Message $result.detail -Severity Informational -Source 'ConvoVaultExchange'
+                        $null = Write-CronLog -Message $result.detail -Severity Informational -Source 'ConvoVaultExchange'
                     }
                 } catch {
                     $result.errors += "ConvoVaultExchange: $($_.Exception.Message)"
@@ -1007,7 +1007,7 @@ function Invoke-CronJob {
                             $result.detail = "FullSystemsScan: completed (no structured output)"
                         }
                         $result.success = $true
-                        Write-CronLog -Message $result.detail -Severity Informational -Source 'FullSystemsScan'
+                        $null = Write-CronLog -Message $result.detail -Severity Informational -Source 'FullSystemsScan'
                     }
                 } catch {
                     $result.errors += "FullSystemsScan: $($_.Exception.Message)"
@@ -1031,7 +1031,7 @@ function Invoke-CronJob {
                         $result.itemsProcessed = $iterCount
                         $result.detail = "ErrorHandlingLoop: $iterCount iteration(s), latest target violations=$latestTarget"
                         $result.success = $true
-                        Write-CronLog -Message $result.detail -Severity Informational -Source 'ErrorHandlingLoop'
+                        $null = Write-CronLog -Message $result.detail -Severity Informational -Source 'ErrorHandlingLoop'
                     }
                 } catch {
                     $result.errors += "ErrorHandlingLoop: $($_.Exception.Message)"
@@ -1052,7 +1052,7 @@ function Invoke-CronJob {
                         $result.detail         = "SelfReview: composite=$compositeScore drops=$(@($srOut.drops).Count) feedback=$feedbackCount suggestions=$suggestionsWritten"
                         $result.itemsProcessed = $feedbackCount
                         $result.success        = $true
-                        Write-CronLog -Message $result.detail -Severity Informational -Source 'SelfReview'
+                        $null = Write-CronLog -Message $result.detail -Severity Informational -Source 'SelfReview'
                     }
                 } catch {
                     $result.errors += "SelfReview: $($_.Exception.Message)"
@@ -1088,7 +1088,7 @@ function Invoke-CronJob {
                         $result.detail = "Monthly milestone recorded (minimal): KRM-$milestoneStamp"
                     }
                     $result.success = $true
-                    Write-CronLog -Message $result.detail -Severity Informational -Source 'KoeRumaMilestone'
+                    $null = Write-CronLog -Message $result.detail -Severity Informational -Source 'KoeRumaMilestone'
                 } catch {
                     $result.errors += "KoeRumaMilestone: $($_.Exception.Message)"
                     $result.success = $false
@@ -1142,9 +1142,9 @@ function Invoke-CronJob {
             if (Get-Command 'Add-PipelineItem' -ErrorAction SilentlyContinue) {
                 Add-PipelineItem -WorkspacePath $WorkspacePath -Item $b2fItem | Out-Null
             }
-            Write-CronLog -Message "Bugs2FIX item created for task failure: $TaskId ($($b2fItem.id))" -Severity 'Warning' -Source 'SchedulerBugTracker'
+            $null = Write-CronLog -Message "Bugs2FIX item created for task failure: $TaskId ($($b2fItem.id))" -Severity 'Warning' -Source 'SchedulerBugTracker'
         } catch {
-            Write-CronLog -Message "Bugs2FIX auto-create failed for $TaskId : $($_.Exception.Message)" -Severity 'Warning' -Source 'SchedulerBugTracker'
+            $null = Write-CronLog -Message "Bugs2FIX auto-create failed for $TaskId : $($_.Exception.Message)" -Severity 'Warning' -Source 'SchedulerBugTracker'
         }
     }
 
@@ -1184,7 +1184,7 @@ function Invoke-CronJob {
                     $t.enabled = $false
                     $t.consecutiveFailures = 0
                     $result.errors += "DEAD-LETTER: task disabled after 3 consecutive failures - see $dlFile"
-                    Write-CronLog -Message "Task $TaskId moved to dead-letter after 3 consecutive failures." -Severity 'Error' -Source 'DeadLetterQueue'
+                    $null = Write-CronLog -Message "Task $TaskId moved to dead-letter after 3 consecutive failures." -Severity 'Error' -Source 'DeadLetterQueue'
                 }
             }
         }

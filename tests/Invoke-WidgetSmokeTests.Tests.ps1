@@ -51,6 +51,7 @@ BeforeDiscovery {
         ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)
     $script:MCPLoaded = (Test-Path -LiteralPath (Join-Path $script:ScDir 'Show-MCPServiceConfig.ps1')) -and
         ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows)
+    $script:SDLoaded = Test-Path -LiteralPath (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
 
     $script:ModuleNames = @(Get-ChildItem -Path $script:ModDir -Filter '*.psm1' -File -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -notlike 'LOCAL*' } | ForEach-Object { $_.BaseName })
@@ -679,7 +680,7 @@ Describe 'MCP Service Config Functions' -Tag 'MCP' {
     }
 
     It 'Get-MCPConfigPath returns a path' -Skip:(-not $script:MCPLoaded) {
-        $path = Get-MCPConfigPath
+        $path = Get-MCPConfigPath -ProjectRoot $script:WS
         $path | Should -Not -BeNullOrEmpty
     }
 
