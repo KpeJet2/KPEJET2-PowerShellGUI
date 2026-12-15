@@ -1106,6 +1106,7 @@ function Invoke-CronJob {
 
     $endTime = Get-Date
     $result.endTime = $endTime.ToUniversalTime().ToString('o')
+    $result.durationSeconds = [Math]::Round(($endTime - $startTime).TotalSeconds, 2)
 
     # Update schedule statistics
     $schedule = Get-Content (Get-CronSchedulePath -WorkspacePath $WorkspacePath) -Raw | ConvertFrom-Json
@@ -1289,6 +1290,89 @@ function Get-CronJobHistory {
         $history = Get-Content $histPath -Raw | ConvertFrom-Json
         return ($history | Select-Object -Last $Last)
     } catch { return @() }
+}
+
+function Get-CronTaskEstimatedDuration {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string]$WorkspacePath,
+        [Parameter(Mandatory)] [string]$TaskId
+    )
+
+    $successfulRuns = @(Get-CronJobHistory -WorkspacePath $WorkspacePath -Last 500 |
+        Where-Object {
+            $taskIdProperty = $_.PSObject.Properties['taskId']
+            $successProperty = $_.PSObject.Properties['success']
+            $null -ne $taskIdProperty -and $taskIdProperty.Value -eq $TaskId -and
+                $null -ne $successProperty -and $successProperty.Value -eq $true
+        } |
+        Select-Object -Last 6)
+
+    if ($successfulRuns.Count -lt 2) { return $null }
+
+    $durations = @()
+    foreach ($run in $successfulRuns) {
+        $durationSeconds = 0.0
+        $durationProperty = $run.PSObject.Properties['durationSeconds']
+        $hasDuration = $null -ne $durationProperty -and
+            [double]::TryParse([string]$durationProperty.Value, [ref]$durationSeconds) -and
+            $durationSeconds -ge 0 -and
+            -not [double]::IsNaN($durationSeconds) -and
+            -not [double]::IsInfinity($durationSeconds)
+
+        if (-not $hasDuration) {
+            $startProperty = $run.PSObject.Properties['startTime']
+            $endProperty = $run.PSObject.Properties['endTime']
+            if ($null -eq $startProperty -or $null -eq $endProperty) { continue }
+
+            $startTime = [datetime]::MinValue
+            $endTime = [datetime]::MinValue
+            $validStart = [datetime]::TryParse(
+                [string]$startProperty.Value,
+                [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::RoundtripKind,
+                [ref]$startTime
+            )
+            $validEnd = [datetime]::TryParse(
+                [string]$endProperty.Value,
+                [Globalization.CultureInfo]::InvariantCulture,
+                [Globalization.DateTimeStyles]::RoundtripKind,
+                [ref]$endTime
+            )
+            if (-not $validStart -or -not $validEnd -or $endTime -lt $startTime) { continue }
+            $durationSeconds = ($endTime - $startTime).TotalSeconds
+        }
+
+        $durations += $durationSeconds
+    }
+
+    if ($durations.Count -lt 2) { return $null }
+    return [Math]::Round((($durations | Measure-Object -Average).Average), 2)
+}
+
+function Format-CronTaskName {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] $Task,
+        [Parameter(Mandatory)] [string]$WorkspacePath
+    )
+
+    $taskName = [string]$Task.name
+    $taskId = [string]$Task.id
+    if ([string]::IsNullOrWhiteSpace($taskName) -or [string]::IsNullOrWhiteSpace($taskId)) {
+        return $taskName
+    }
+
+    $durationSeconds = Get-CronTaskEstimatedDuration -WorkspacePath $WorkspacePath -TaskId $taskId
+    if ($null -eq $durationSeconds) { return $taskName }
+
+    if ($durationSeconds -lt 60) {
+        $estimate = [Math]::Max(1, [Math]::Round($durationSeconds))
+        return ('{0} (~{1}sec)' -f $taskName, $estimate)
+    }
+
+    $estimate = [Math]::Max(1, [Math]::Round($durationSeconds / 60, 0, [MidpointRounding]::AwayFromZero))
+    return ('{0} (~{1}min)' -f $taskName, $estimate)
 }
 
 function Get-CronJobSummary {
@@ -1536,6 +1620,8 @@ Export-ModuleMember -Function @(
     'Invoke-AllCronJobs',
     'Add-CronJobHistory',
     'Get-CronJobHistory',
+    'Get-CronTaskEstimatedDuration',
+    'Format-CronTaskName',
     'Get-CronJobSummary',
     'Set-CronFrequency',
     'Add-AutopilotSuggestion',
