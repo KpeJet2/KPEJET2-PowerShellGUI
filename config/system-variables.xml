@@ -1,36 +1,35 @@
 <SystemVariables>
-  <ExecutionDate>2026-12-15 13:33:07</ExecutionDate>
-  <ComputerName>
-  </ComputerName>
-  <PSVersion>7.6.10</PSVersion>
-  <ProgramFiles>
-  </ProgramFiles>
-  <OSVersion>Unix 7.0.0.1020</OSVersion>
-  <UserDomain>
-  </UserDomain>
-  <LogDirectory>/home/runner/work/KPEJET2-PowerShellGUI/KPEJET2-PowerShellGUI/logs</LogDirectory>
-  <SystemRoot>
-  </SystemRoot>
-  <PowerShellVersion>7</PowerShellVersion>
-  <ScriptsDirectory>/home/runner/work/KPEJET2-PowerShellGUI/KPEJET2-PowerShellGUI/scripts</ScriptsDirectory>
-  <InitialExecutionHost>ConsoleHost</InitialExecutionHost>
-  <UserName>
-  </UserName>
-  <ProgramFiles_x86>
-  </ProgramFiles_x86>
-  <Temp>
-  </Temp>
-  <ConfigDirectory>/home/runner/work/KPEJET2-PowerShellGUI/KPEJET2-PowerShellGUI/config</ConfigDirectory>
-  <Windows>
-  </Windows>
-  <ProcessorCount>
-  </ProcessorCount>
-  <LocalAppData>
-  </LocalAppData>
   <AppData>
   </AppData>
+  <ProgramFiles_x86>
+  </ProgramFiles_x86>
+  <ProgramFiles>
+  </ProgramFiles>
+  <ComputerName>
+  </ComputerName>
+  <Windows>
+  </Windows>
+  <LogDirectory>/root/copilot-worktrees/KPEJET2-PowerShellGUI-widget/logs</LogDirectory>
+  <LocalAppData>
+  </LocalAppData>
+  <UserName>
+  </UserName>
+  <OSVersion>Unix 6.12.115.2</OSVersion>
+  <SystemRoot>
+  </SystemRoot>
+  <ProcessorCount>
+  </ProcessorCount>
+  <UserDomain>
+  </UserDomain>
+  <Temp>/tmp</Temp>
+  <InitialExecutionHost>ConsoleHost</InitialExecutionHost>
+  <PSVersion>7.4.6</PSVersion>
+  <PowerShellVersion>7</PowerShellVersion>
+  <ConfigDirectory>/root/copilot-worktrees/KPEJET2-PowerShellGUI-widget/config</ConfigDirectory>
+  <ExecutionDate>2026-11-26 13:50:17</ExecutionDate>
+  <ScriptsDirectory>/root/copilot-worktrees/KPEJET2-PowerShellGUI-widget/scripts</ScriptsDirectory>
   <Version>
-    <Major>2612</Major>
+    <Major>2611</Major>
     <Minor>B0</Minor>
     <Build>0</Build>
     <VMajor>1</VMajor>
