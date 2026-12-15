@@ -19,7 +19,11 @@ BeforeAll {
     if (-not (Test-Path $ModulePath)) { throw "Module not found: $ModulePath" }
     Import-Module $ModulePath -Force
 
-    $script:TempDir = Join-Path $env:TEMP "IntegrityCoreTest-$(Get-Random)"
+    $script:TempRoot = [System.IO.Path]::GetTempPath()
+    if ([string]::IsNullOrWhiteSpace($script:TempRoot)) {
+        throw 'No writable temp path available for IntegrityCore tests.'
+    }
+    $script:TempDir = Join-Path $script:TempRoot "IntegrityCoreTest-$(Get-Random)"
     New-Item -Path $script:TempDir -ItemType Directory -Force | Out-Null
 }
 
