@@ -50,6 +50,97 @@ Describe 'Get-CronSchedule' {
     }
 }
 
+Describe 'Cron task duration estimates' {
+    BeforeEach {
+        $script:etaWorkspace = Join-Path $TestDrive ('eta-' + [guid]::NewGuid().ToString('N'))
+        $script:etaLogDir = Join-Path $script:etaWorkspace 'logs'
+        New-Item -ItemType Directory -Path $script:etaLogDir -Force | Out-Null
+        $script:etaHistoryPath = Join-Path $script:etaLogDir 'cron-aiathon-history.json'
+    }
+
+    It 'Waits for two successful runs before showing an estimate' {
+        $history = @(
+            [ordered]@{ taskId = 'TASK-ETA'; success = $true; durationSeconds = 30 }
+            [ordered]@{ taskId = 'TASK-ETA'; success = $false; durationSeconds = 90 }
+        )
+        $history | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:etaHistoryPath -Encoding UTF8
+
+        Get-CronTaskEstimatedDuration -WorkspacePath $script:etaWorkspace -TaskId 'TASK-ETA' |
+            Should -BeNullOrEmpty
+    }
+
+    It 'Records elapsed seconds in scheduler history' {
+        $schedule = Initialize-CronSchedule -WorkspacePath $script:etaWorkspace
+        $schedule.tasks = @(
+            [ordered]@{
+                id = 'TASK-ETA'
+                name = 'Unsupported test task'
+                enabled = $true
+                type = 'UnsupportedTestType'
+                frequency = 60
+                lastRun = $null
+                lastResult = $null
+            }
+        )
+        Save-CronSchedule -WorkspacePath $script:etaWorkspace -Schedule $schedule
+
+        $loggerWasPresent = $null -ne (Get-Command Write-CronLog -ErrorAction SilentlyContinue)
+        if (-not $loggerWasPresent) {
+            Set-Item -Path Function:\global:Write-CronLog -Value {
+                param([string]$Message, [string]$Severity, [string]$Source)
+                Write-Verbose $Message
+            }
+        }
+        try {
+            $result = Invoke-CronJob -WorkspacePath $script:etaWorkspace -TaskId 'TASK-ETA'
+            $history = @(Get-CronJobHistory -WorkspacePath $script:etaWorkspace -Last 1)
+
+            $result.durationSeconds | Should -BeGreaterOrEqual 0
+            $history[0].durationSeconds | Should -BeGreaterOrEqual 0
+        } finally {
+            if (-not $loggerWasPresent) {
+                Remove-Item -Path Function:\global:Write-CronLog -ErrorAction SilentlyContinue
+            }
+        }
+    }
+
+    It 'Averages at most the latest six successful runs for the task' {
+        $history = @([ordered]@{ taskId = 'TASK-ETA'; success = $true; durationSeconds = 999 })
+        foreach ($duration in @(60, 120, 180, 240, 300, 360)) {
+            $history += [ordered]@{ taskId = 'TASK-ETA'; success = $true; durationSeconds = $duration }
+        }
+        $history += [ordered]@{ taskId = 'TASK-ETA'; success = $false; durationSeconds = 9000 }
+        $history += [ordered]@{ taskId = 'TASK-OTHER'; success = $true; durationSeconds = 6000 }
+        $history | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:etaHistoryPath -Encoding UTF8
+
+        Get-CronTaskEstimatedDuration -WorkspacePath $script:etaWorkspace -TaskId 'TASK-ETA' |
+            Should -Be 210
+    }
+
+    It 'Adds the rounded ETA to the task name and supports legacy timestamps' {
+        $startTime = [datetime]::UtcNow.AddSeconds(-140)
+        $history = @(
+            [ordered]@{
+                taskId = 'TASK-ETA'
+                success = $true
+                startTime = $startTime.ToString('o')
+                endTime = $startTime.AddSeconds(100).ToString('o')
+            },
+            [ordered]@{
+                taskId = 'TASK-ETA'
+                success = $true
+                startTime = $startTime.ToString('o')
+                endTime = $startTime.AddSeconds(140).ToString('o')
+            }
+        )
+        $history | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:etaHistoryPath -Encoding UTF8
+
+        $task = [PSCustomObject]@{ id = 'TASK-ETA'; name = 'Pipeline Processing' }
+        Format-CronTaskName -Task $task -WorkspacePath $script:etaWorkspace |
+            Should -Be 'Pipeline Processing (~2min)'
+    }
+}
+
 
 <# Outline:
     Stub: describe module/script purpose here.

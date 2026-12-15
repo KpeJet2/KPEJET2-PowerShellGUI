@@ -756,7 +756,8 @@ function Show-CronAiAthonTool {
             [void]$dt.Columns.Add('Last Run', [string])
             [void]$dt.Columns.Add('Last Result', [string])
             foreach ($t in $sched.tasks) {
-                [void]$dt.Rows.Add([string]$t.id, [string]$t.name, [string]$t.type, [string]$t.enabled, [string]$t.frequency, $(if($t.lastRun){[string]$t.lastRun}else{'(never)'}), $(if($t.lastResult){[string]$t.lastResult}else{'--'}))
+                $displayName = Format-CronTaskName -Task $t -WorkspacePath $WorkspacePath
+                [void]$dt.Rows.Add([string]$t.id, $displayName, [string]$t.type, [string]$t.enabled, [string]$t.frequency, $(if($t.lastRun){[string]$t.lastRun}else{'(never)'}), $(if($t.lastResult){[string]$t.lastResult}else{'--'}))
             }
             $dgvSched.DataSource = $dt
         } catch {
@@ -860,7 +861,8 @@ function Show-CronAiAthonTool {
             $lbTasks.Items.Add("[AAA-TEST] AAA-TEST: Full Test Simulation of TASK")
             foreach ($t in $sched.tasks) {
                 $status = if ($t.enabled) { '[ON]' } else { '[OFF]' }
-                $lbTasks.Items.Add("$status $($t.id)  --  $($t.name)")
+                $displayName = Format-CronTaskName -Task $t -WorkspacePath $WorkspacePath
+                $lbTasks.Items.Add("$status $($t.id)  --  $displayName")
             }
         } catch {
             [System.Windows.Forms.MessageBox]::Show("Error: $($_.Exception.Message)", "Error")
