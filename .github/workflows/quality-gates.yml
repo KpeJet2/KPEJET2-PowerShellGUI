@@ -70,9 +70,7 @@ jobs:
           retention-days: 14
 
   # ── P2: Error-handling compliance gate ────────────────────────────────────
-  # Runs Invoke-ErrorHandlingContinuousLoop.ps1 capped at 2 iterations.
-  # Fails if any SEC11-WriteWarning / SEC11-WriteError target violations remain
-  # beyond the baseline.
+  # Reports SEC11-WriteWarning / SEC11-WriteError findings without editing source.
   error-handling:
     name: Error-Handling Compliance
     runs-on: windows-latest
@@ -83,22 +81,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Run error-handling compliance loop (2 iterations)
+      - name: Scan error-handling compliance (read-only)
         shell: pwsh
         run: |
           $result = & ./scripts/Invoke-ErrorHandlingContinuousLoop.ps1 `
             -WorkspacePath . `
-            -MaxIterations 2
+            -NoFix
 
           # Surface final violation count
           $hist = @($result.history)
-          if (@($hist).Count -gt 0) {
-            $last = $hist[-1]
-            $target = if ($last.PSObject.Properties.Name -contains 'targetViolations') { [int]$last.targetViolations } else { 0 }
-            Write-Host "Final target violations: $target"
-            if ($target -gt 0) {
-              Write-Host "::warning::$target error-handling violation(s) remain (SEC11-WriteWarning / SEC11-WriteError). Review ~REPORTS/ErrorHandlingLoop/."
-            }
+          if (@($hist).Count -eq 0) { throw 'Compliance scan returned no history.' }
+          $last = $hist[-1]
+          if ($last -isnot [System.Collections.IDictionary] -or -not $last.Contains('targetViolations') -or -not $last.Contains('totalViolations')) {
+            throw 'Compliance scan returned incomplete counts.'
+          }
+          $target = [int]$last['targetViolations']
+          Write-Host "Original checkout: total violations=$($last['totalViolations']); target violations=$target"
+          if ($target -gt 0) {
+            Write-Host "::warning::$target error-handling violation(s) found (SEC11-WriteWarning / SEC11-WriteError). Review the compliance report."
           }
           Write-Host "Error-handling loop complete." -ForegroundColor Green
 
@@ -107,7 +107,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: error-handling-loop
-          path: '~REPORTS/ErrorHandlingLoop/'
+          path: |
+            ~REPORTS/ErrorHandlingLoop/
+            ~REPORTS/error-handling-compliance-*.json
           retention-days: 14
 
   # ── P3: SIN-P048 linkage gate ─────────────────────────────────────────────

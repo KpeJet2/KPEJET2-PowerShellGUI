@@ -1232,7 +1232,7 @@ if (-not [string]::IsNullOrWhiteSpace($BaselineJson) -and $UpdateBaseline) {
     Write-ScanLog "Baseline updated -> $BaselineJson ($($currentCounts.Keys.Count) sin_ids tracked)" 'Cyan'
 }
 
-if ($FailOnCritical -and $critCount -gt 0) {
+if ($FailOnCritical) {
     if ($baselineApplied) {
         $blockNeeded = $false
         $blockReason = ''
@@ -1248,7 +1248,7 @@ if ($FailOnCritical -and $critCount -gt 0) {
             Write-ScanLog "[PIPELINE BLOCKED] $blockReason" 'Red'
             exit 1
         }
-        else {
+        elseif ($critCount -gt 0) {
             Write-ScanLog "[PIPELINE OK] $critCount CRITICAL finding(s) all within baseline tolerance. No regressions." 'Green'
         }
     }

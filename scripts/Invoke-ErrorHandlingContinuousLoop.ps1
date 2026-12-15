@@ -20,6 +20,8 @@
     Optional wildcard patterns to limit remediation scope.
 .PARAMETER IncludeSilentlyContinue
     Include SIN-003 targets in reporting (manual remediation guidance only).
+.PARAMETER NoFix
+    Scan once without modifying source files.
 .NOTES
     Author   : The Establishment
     Date     : 2026-04-04
@@ -31,7 +33,8 @@ param(
     [string]$WorkspacePath = (Split-Path -Parent $PSScriptRoot),
     [int]$MaxIterations = 5,
     [string[]]$TargetFilePatterns = @('*'),
-    [switch]$IncludeSilentlyContinue
+    [switch]$IncludeSilentlyContinue,
+    [switch]$NoFix
 )
 
 Set-StrictMode -Off
@@ -116,7 +119,7 @@ function Get-FilteredStats {
 $history = [System.Collections.ArrayList]::new()
 $prevTargetCount = $null
 
-for ($iteration = 1; $iteration -le $MaxIterations; $iteration++) {
+for ($iteration = 1; $iteration -le ($MaxIterations + 1); $iteration++) {
     Write-Host "[Loop] Iteration $iteration/$MaxIterations - scanning..." -ForegroundColor Cyan
     & $scanScript -Path $WorkspacePath -Exclude @('.git','.history','.vscode','node_modules','.venv','pki','temp','remediation-backups') -Detailed | Out-Null
 
@@ -135,6 +138,10 @@ for ($iteration = 1; $iteration -le $MaxIterations; $iteration++) {
     [void]$history.Add($entry)
 
     Write-Host "[Loop] Iteration $iteration target violations: $($stats.targetViolations)" -ForegroundColor Yellow
+
+    if ($NoFix -or $iteration -gt $MaxIterations) {
+        break
+    }
 
     if ($stats.targetViolations -le 0) {
         Write-Host '[Loop] No target violations remain; stopping.' -ForegroundColor Green
@@ -166,6 +173,7 @@ $loopReport = [ordered]@{
     workspacePath = $WorkspacePath
     maxIterations = $MaxIterations
     includeSilentlyContinue = [bool]$IncludeSilentlyContinue
+    noFix = [bool]$NoFix
     targetFilePatterns = @($TargetFilePatterns)
     history = @($history)
 }
