@@ -256,12 +256,7 @@ AfterAll {
         try { Invoke-EnginePost -Path '/api/engine/stop' -Token $script:CsrfToken | Out-Null } catch { <# Intentional: non-fatal #> }
         Start-Sleep -Milliseconds 800
     }
-    # Stop the engine background job
-    if ($script:EngineJobId) {
-        Stop-Job -Id $script:EngineJobId -ErrorAction SilentlyContinue
-        Remove-Job -Id $script:EngineJobId -Force -ErrorAction SilentlyContinue
-    }
-    # Force-kill if PID file still present
+    # Kill the engine process first so Stop-Job cannot block on a live child
     $pidFile = Join-Path $script:WsPath 'logs\engine.pid'
     if (Test-Path -LiteralPath $pidFile) {
         try {
@@ -269,6 +264,10 @@ AfterAll {
             Stop-Process -Id $pidVal -Force -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
         } catch { <# Intentional: non-fatal #> }
+    }
+    # Remove the engine background job (-Force stops it)
+    if ($script:EngineJobId) {
+        Remove-Job -Id $script:EngineJobId -Force -ErrorAction SilentlyContinue
     }
 }
 
