@@ -1,4 +1,4 @@
-# VersionTag: 2607.B7.V53.0
+﻿# VersionTag: 2607.B7.V53.0
 # FileRole: Module
 # PwShGUI-TrayServiceRoutes.psm1 — HTTP API routes for tray service config and seeding
 
@@ -34,7 +34,7 @@ function Initialize-TrayServiceRoutes {
     )
 
     $script:WorkspacePath   = $WorkspacePath
-    $script:TrayConfigPath  = Join-Path $WorkspacePath 'config' 'tray-service-config.json'
+    $script:TrayConfigPath  = Join-Path (Join-Path $WorkspacePath 'config') 'tray-service-config.json'
     $script:Port            = $Port
 
     Write-Verbose "TrayServiceRoutes initialized: WorkspacePath=$WorkspacePath, Port=$Port"
@@ -124,7 +124,7 @@ function Get-FolderShortcutsRoute {
         }
 
         # Import PwShGUI-TrayHost to use Get-VerbFolderShortcuts
-        $trayHostModule = Join-Path $script:WorkspacePath 'modules' 'PwShGUI-TrayHost.psm1'
+        $trayHostModule = Join-Path (Join-Path $script:WorkspacePath 'modules') 'PwShGUI-TrayHost.psm1'
         if (Test-Path -LiteralPath $trayHostModule) {
             Import-Module -Name $trayHostModule -Force -ErrorAction SilentlyContinue
         }
@@ -164,7 +164,7 @@ function Get-DocumentShortcutsRoute {
         }
 
         # Import PwShGUI-TrayHost to use Get-DocumentShortcuts
-        $trayHostModule = Join-Path $script:WorkspacePath 'modules' 'PwShGUI-TrayHost.psm1'
+        $trayHostModule = Join-Path (Join-Path $script:WorkspacePath 'modules') 'PwShGUI-TrayHost.psm1'
         if (Test-Path -LiteralPath $trayHostModule) {
             Import-Module -Name $trayHostModule -Force -ErrorAction SilentlyContinue
         }
@@ -199,7 +199,7 @@ function Get-SeedingCandidatesRoute {
 
     try {
         # Import PwShGUI-WorkspaceSeed module
-        $seedModule = Join-Path $script:WorkspacePath 'modules' 'PwShGUI-WorkspaceSeed.psm1'
+        $seedModule = Join-Path (Join-Path $script:WorkspacePath 'modules') 'PwShGUI-WorkspaceSeed.psm1'
         if (Test-Path -LiteralPath $seedModule) {
             Import-Module -Name $seedModule -Force -ErrorAction SilentlyContinue
         }
@@ -253,7 +253,7 @@ function Invoke-SeedingRoute {
         }
 
         # Import PwShGUI-WorkspaceSeed module
-        $seedModule = Join-Path $script:WorkspacePath 'modules' 'PwShGUI-WorkspaceSeed.psm1'
+        $seedModule = Join-Path (Join-Path $script:WorkspacePath 'modules') 'PwShGUI-WorkspaceSeed.psm1'
         if (-not (Test-Path -LiteralPath $seedModule)) {
             return Send-JsonResponse -Context $Context -StatusCode 500 -Message "Required seed module was not found at modules/PwShGUI-WorkspaceSeed.psm1. Restore the module and retry."
         }
@@ -282,7 +282,7 @@ function Invoke-SeedingRoute {
         if ($result.Success) {
             # Register auto-start if requested
             if ($autoStart) {
-                $autoStartResult = Register-TrayAutoStart -Method $autoStartMethod -TrayScriptPath (Join-Path $script:WorkspacePath 'scripts' 'Start-LocalWebEngineService.ps1') -Port $script:Port
+                $autoStartResult = Register-TrayAutoStart -Method $autoStartMethod -TrayScriptPath (Join-Path (Join-Path $script:WorkspacePath 'scripts') 'Start-LocalWebEngineService.ps1') -Port $script:Port
                 if ($autoStartResult.Success) {
                     $result | Add-Member -NotePropertyName 'autoStartRegistered' -NotePropertyValue $true
                 }

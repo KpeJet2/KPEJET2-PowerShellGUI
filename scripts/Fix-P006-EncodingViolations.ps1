@@ -1,4 +1,4 @@
-# VersionTag: 2607.B7.V53.0
+﻿# VersionTag: 2607.B7.V53.0
 # FileRole: Utility
 #Requires -Version 5.1
 <#
@@ -38,15 +38,18 @@ foreach ($dir in $Directories) {
         foreach ($file in $files) {
             try {
                 $bytes = [System.IO.File]::ReadAllBytes($file.FullName)
-                $hasBOM = $bytes.Count -gt 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
+                $hasBOM = $bytes.Count -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
 
                 if (-not $hasBOM) {
-                    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
-                    $hasUnicode = $text -match '[\x80-\xFF]'
+                    $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
+                    $text = $utf8.GetString($bytes)
+                    $hasUnicode = $text -match '[^\x00-\x7F]'
 
                     if ($hasUnicode) {
-                        $content = Get-Content $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop
-                        $content | Set-Content $file.FullName -Encoding UTF8 -Force -ErrorAction Stop
+                        $output = New-Object byte[] ($bytes.Length + 3)
+                        $output[0] = 0xEF; $output[1] = 0xBB; $output[2] = 0xBF
+                        [Array]::Copy($bytes, 0, $output, 3, $bytes.Length)
+                        [System.IO.File]::WriteAllBytes($file.FullName, $output)
                         Write-Host "  ✓ $($file.Name)" -ForegroundColor Green
                         $stats.Fixed++
                     } else {
