@@ -1,4 +1,4 @@
-# VersionTag: 2607.B7.V53.0
+﻿# VersionTag: 2607.B7.V53.0
 # SupportPS5.1: null
 # SupportsPS7.6: null
 # SupportPS5.1TestedDate: null
@@ -69,7 +69,7 @@ Describe 'Cron task duration estimates' {
             Should -BeNullOrEmpty
     }
 
-    It 'Records elapsed seconds in scheduler history' {
+    It 'Returns only the timed job result and records its duration in history' {
         $schedule = Initialize-CronSchedule -WorkspacePath $script:etaWorkspace
         $schedule.tasks = @(
             [ordered]@{
@@ -89,14 +89,18 @@ Describe 'Cron task duration estimates' {
             Set-Item -Path Function:\global:Write-CronLog -Value {
                 param([string]$Message, [string]$Severity, [string]$Source)
                 Write-Verbose $Message
+                return [ordered]@{ eventLog = $true; syslogFile = $null; syslogForward = $null }
             }
         }
         try {
             $result = Invoke-CronJob -WorkspacePath $script:etaWorkspace -TaskId 'TASK-ETA'
             $history = @(Get-CronJobHistory -WorkspacePath $script:etaWorkspace -Last 1)
 
+            @($result).Count | Should -Be 1
+            $result.taskId | Should -Be 'TASK-ETA'
             $result.durationSeconds | Should -BeGreaterOrEqual 0
-            $history[0].durationSeconds | Should -BeGreaterOrEqual 0
+            @($history).Count | Should -Be 1
+            $history[0].durationSeconds | Should -Be $result.durationSeconds
         } finally {
             if (-not $loggerWasPresent) {
                 Remove-Item -Path Function:\global:Write-CronLog -ErrorAction SilentlyContinue
