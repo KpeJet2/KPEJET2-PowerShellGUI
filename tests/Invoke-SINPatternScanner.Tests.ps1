@@ -133,8 +133,7 @@ Describe 'Invoke-SINPatternScanner integration' {
     Context 'SIN-EXEMPT marker suppression (single-file scan)' {
 
         It 'suppresses an empty-catch (P002) finding when SIN-EXEMPT:P002 is on the same line' {
-            $fixtureName = 'temp-sinscan-fixture.ps1'
-            $fixturePath = Join-Path $script:Repo $fixtureName
+            $fixturePath = Join-Path $script:OutDir 'temp-sinscan-fixture.ps1'
             try {
                 @(
                     '# VersionTag: TEST',
@@ -144,7 +143,7 @@ Describe 'Invoke-SINPatternScanner integration' {
                 ) | Set-Content -LiteralPath $fixturePath -Encoding UTF8
 
                 $altJson = Join-Path $script:OutDir 'fixture-noexempt.json'
-                & $script:Scanner -IncludeFiles @($fixtureName) -RatchetMode Off -OutputJson $altJson -Quiet *>$null
+                & $script:Scanner -IncludeFiles @($fixturePath) -RatchetMode Off -OutputJson $altJson -Quiet *>$null
                 $j1 = Get-Content -LiteralPath $altJson -Raw | ConvertFrom-Json
                 $hits1 = @($j1.findings | Where-Object { $_.sinId -match 'P002|EMPTYCATCH' }).Count
                 $hits1 | Should -BeGreaterThan 0
@@ -157,7 +156,7 @@ Describe 'Invoke-SINPatternScanner integration' {
                 ) | Set-Content -LiteralPath $fixturePath -Encoding UTF8
 
                 $altJson2 = Join-Path $script:OutDir 'fixture-exempt.json'
-                & $script:Scanner -IncludeFiles @($fixtureName) -RatchetMode Off -OutputJson $altJson2 -Quiet *>$null
+                & $script:Scanner -IncludeFiles @($fixturePath) -RatchetMode Off -OutputJson $altJson2 -Quiet *>$null
                 $j2 = Get-Content -LiteralPath $altJson2 -Raw | ConvertFrom-Json
                 $hits2 = @($j2.findings | Where-Object { $_.sinId -match 'P002|EMPTYCATCH' }).Count
                 $hits2 | Should -Be 0
