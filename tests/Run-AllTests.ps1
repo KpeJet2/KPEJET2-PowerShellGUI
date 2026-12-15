@@ -68,6 +68,13 @@ if ($Suite -eq 'Core') {
     Write-Host "Suite=Core: $($testFiles.Count) of $($coreNames.Count) curated files present."
 }
 
+# Live-engine integration tests spawn a long-lived server process and hang hosted CI runners
+# (job cancelled at timeout). Opt in with LWE_INTEGRATION_PROFILE or run locally.
+if ($env:GITHUB_ACTIONS -eq 'true' -and [string]::IsNullOrEmpty($env:LWE_INTEGRATION_PROFILE)) {
+    $testFiles = @($testFiles | Where-Object { $_.Name -ne 'Start-LocalWebEngineIntegration.Tests.ps1' })
+    Write-Host 'CI: skipping Start-LocalWebEngineIntegration.Tests.ps1 (set LWE_INTEGRATION_PROFILE to enable).'
+}
+
 if ($testFiles.Count -eq 0) {
     Write-Warning 'No *.Tests.ps1 files found under tests/.'
     return [PSCustomObject]@{
