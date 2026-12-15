@@ -35,7 +35,8 @@ Describe 'Assert-SafePath' {
 
     It 'Rejects path traversal attempts' {
         if (Get-Command Assert-SafePath -ErrorAction SilentlyContinue) {
-            { Assert-SafePath -Path '..\..\Windows\System32' -AllowedRoots @($script:WorkspaceRoot) } | Should -Throw
+            $traversalPath = Join-Path (Join-Path $script:WorkspaceRoot '..') '..'
+            { Assert-SafePath -Path $traversalPath -AllowedRoots @($script:WorkspaceRoot) } | Should -Throw
         } else {
             Set-ItResult -Skipped -Because 'Assert-SafePath not exported'
         }

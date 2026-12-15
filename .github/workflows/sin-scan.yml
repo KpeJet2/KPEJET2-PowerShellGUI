@@ -101,7 +101,7 @@ jobs:
 
       - name: Publish JUnit test results
         if: always()
-        uses: dorny/test-reporter@v3.0.0
+        uses: dorny/test-reporter@v3.3.1
         with:
           name: SIN Pattern Scan
           path: reports/sin-scan-junit.xml

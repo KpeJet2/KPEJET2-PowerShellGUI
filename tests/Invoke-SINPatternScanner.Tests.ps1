@@ -19,10 +19,16 @@ BeforeAll {
     $null = New-Item -ItemType Directory -Path $script:OutDir -Force
     $script:OutJson    = Join-Path $script:OutDir 'scan.json'
     $script:OutXml     = Join-Path $script:OutDir 'scan-junit.xml'
+    $script:ScanScope  = @(
+        'tests/Invoke-SINPatternScanner.ps1',
+        'tests/Invoke-SINPatternScanner.Tests.ps1',
+        'tests/Convert-SinScanToJUnit.ps1',
+        'modules/PwShGUI-IntegrityCore.psm1'
+    )
 
-    # One full Permissive scan; the rest of the suite consumes its output.
+    # One bounded Permissive scan; the rest of the suite consumes its output.
     $global:LASTEXITCODE = 0
-    & $script:Scanner -RatchetMode Permissive -BaselineJson $script:Baseline -OutputJson $script:OutJson -FailOnCritical -Quiet -SummaryOnly *>$null
+    & $script:Scanner -RatchetMode Permissive -BaselineJson $script:Baseline -IncludeFiles $script:ScanScope -OutputJson $script:OutJson -FailOnCritical -Quiet -SummaryOnly *>$null
     $script:PrimaryExit = $LASTEXITCODE
     $script:PrimaryJson = if (Test-Path -LiteralPath $script:OutJson) {
         Get-Content -LiteralPath $script:OutJson -Raw | ConvertFrom-Json
@@ -57,7 +63,8 @@ Describe 'Invoke-SINPatternScanner integration' {
 
         It 'records registry validation and coverage metadata' {
             $script:PrimaryJson.registry.invalidCount | Should -Be 0
-            $script:PrimaryJson.coverage.staged | Should -BeFalse
+            $script:PrimaryJson.coverage.staged | Should -BeTrue
+            $script:PrimaryJson.coverage.stagedFallback | Should -Be 'explicit-include'
             $script:PrimaryJson.coverage.PSObject.Properties.Name | Should -Contain 'percent'
             $script:PrimaryJson.coverage.PSObject.Properties.Name | Should -Contain 'stagedFallback'
         }
