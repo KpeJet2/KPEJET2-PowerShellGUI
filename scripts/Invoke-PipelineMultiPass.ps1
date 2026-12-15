@@ -184,7 +184,7 @@ for ($i = $startIter; $i -lt ($startIter + $MaxPasses); $i++) {
                 $iterationReport = Get-Content -LiteralPath $result.reportPath -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
                 $stageRelay = @($iterationReport.stages | ForEach-Object { '{0}={1}' -f $_.name, $_.status })
                 Add-Member -InputObject $result -NotePropertyName 'stageRelay' -NotePropertyValue $stageRelay -Force
-                Add-Member -InputObject $result -NotePropertyName 'gateRelayPassed' -NotePropertyValue (@($iterationReport.stages | Where-Object { $_.status -in @('FAIL', 'STOP') }).Count -eq 0) -Force
+                Add-Member -InputObject $result -NotePropertyName 'gateRelayPassed' -NotePropertyValue (@($iterationReport.stages | Where-Object { $_.status -in @('FAIL', 'STOP', 'BLOCKED') }).Count -eq 0) -Force
             }
             catch {
                 Add-Member -InputObject $result -NotePropertyName 'stageRelay' -NotePropertyValue @('REPORT_READ_ERROR') -Force

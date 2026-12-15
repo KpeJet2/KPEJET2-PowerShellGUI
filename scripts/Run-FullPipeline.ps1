@@ -10,15 +10,13 @@
     Orchestrates full workspace pipeline with blocking full-suite tests.
 .DESCRIPTION
     Runs versioning, maintenance diagnostics, optional scans, then executes
-    tests/Run-AllTests.ps1 as a blocking gate so full Pester coverage and module
-    accessibility validation are enforced in one place.
+    tests/Run-AllTests.ps1 as a blocking gate for the full Pester suite.
 #>
 param(
     [string]$RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path,
     [string]$ExcludeRegex = '^(~|\.)',
     [switch]$SkipLaunchBatches,
     [switch]$AutoInstallPester,
-    [switch]$NoModuleValidation,
     [switch]$SkipPipelineMetricHarness,
     [switch]$EnableAutoCorrect,
     [ValidateSet('FullWorkspace','KnowSafeRemidiations','KnowSafeRemediations','FastFix_Auto-Correct','SpecificFocus')]
@@ -197,11 +195,6 @@ $runAllTests = Join-Path $RepoRoot 'tests\Run-AllTests.ps1'
 $testParams = @{ RequirePester = $true }
 if ($AutoInstallPester) {
     $testParams['AutoInstallPester'] = $true
-}
-if ($NoModuleValidation) {
-    $testParams['IncludeModuleValidation'] = $false
-} else {
-    $testParams['IncludeModuleValidation'] = $true
 }
 if (-not (Invoke-IfExists -Path $runAllTests -ScriptParams $testParams -Required)) { exit 1 }
 

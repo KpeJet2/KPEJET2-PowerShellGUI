@@ -107,7 +107,7 @@ foreach ($file in $allFiles) {
 
 # ── report ────────────────────────────────────────────────────────────────────
 
-$timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$timestamp = Get-Date -Format 'yyyyMMdd-HHmmss-fffffff'
 $reportPath = Join-Path $reportsDir "error-handling-compliance-$timestamp.json"
 
 $byPattern = @(@($violations | Group-Object Pattern | Sort-Object Name) | ForEach-Object {

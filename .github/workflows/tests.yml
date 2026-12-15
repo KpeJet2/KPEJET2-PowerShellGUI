@@ -41,15 +41,13 @@ jobs:
           Write-Host "Pester suite: $suite"
           $result = & ./tests/Run-AllTests.ps1 `
             -RequirePester $true `
-            -IncludeModuleValidation `
             -PesterOnly `
             -Suite $suite
 
-          if ($result -and $result.PSObject.Properties.Name -contains 'summary') {
-            $failed = [int]$result.summary.failed
-            Write-Host "Tests: total=$($result.summary.total) passed=$($result.summary.passed) failed=$failed"
-            if ($failed -gt 0) { exit 1 }
+          if ($null -eq $result -or $null -eq $result.summary -or [int]$result.summary.total -le 0 -or [int]$result.summary.failed -gt 0) {
+            throw 'Pester returned a missing, empty, or failed result.'
           }
+          Write-Host "Tests: total=$($result.summary.total) passed=$($result.summary.passed) failed=$($result.summary.failed)"
 
       - name: Upload test results
         if: always()
@@ -87,7 +85,7 @@ jobs:
             './tests/CertHubAndApprovalsSurface.Tests.ps1'
           )
           $r = Invoke-Pester -Path $tests -Output Detailed -PassThru
-          if ($null -eq $r -or [int]$r.FailedCount -gt 0) {
+          if ($null -eq $r -or [int]$r.TotalCount -le 0 -or $r.Result -ne 'Passed' -or [int]$r.FailedContainersCount -gt 0 -or [int]$r.FailedBlocksCount -gt 0) {
             Write-Host "::error::Cert/approvals contract tests failed."
             exit 1
           }
@@ -132,6 +130,9 @@ jobs:
           if ($null -eq $result -or [int]$result.passesRun -lt 3) {
             Write-Host "::error::Multi-pass did not execute required 3 passes."
             exit 1
+          }
+          if (@($result.passes | Where-Object { $_.gateRelayPassed -ne $true }).Count -gt 0) {
+            throw 'One or more iteration stages failed or could not be reported.'
           }
 
           $drift = @($result.passes | Where-Object {
@@ -178,6 +179,9 @@ jobs:
             -NoSinScan
 
           Write-Host "Passes run: $($result.passesRun)  Final iter: $($result.endedAtIter)"
+          if ($null -eq $result -or [int]$result.passesRun -lt 3 -or @($result.passes | Where-Object { $_.gateRelayPassed -ne $true }).Count -gt 0) {
+            throw 'One or more required iteration stages failed or could not be reported.'
+          }
 
           # Check for DRIFT-REGRESSION flag in any pass
           $regressions = @($result.passes | Where-Object {

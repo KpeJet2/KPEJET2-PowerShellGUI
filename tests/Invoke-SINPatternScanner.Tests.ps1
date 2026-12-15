@@ -81,6 +81,38 @@ Describe 'Invoke-SINPatternScanner integration' {
         (Get-Content -LiteralPath $out -Raw | ConvertFrom-Json).registry.invalidCount | Should -Be 1
     }
 
+    It 'enforces noncritical baseline regressions even with no critical findings' {
+        $fixtureRoot = Join-Path $script:OutDir 'ratchet'
+        $registry = Join-Path $fixtureRoot 'sin_registry'
+        $null = New-Item -ItemType Directory -Path $registry -Force
+        $definition = Get-ChildItem -LiteralPath (Join-Path $script:Repo 'sin_registry') -Filter 'SIN-PATTERN-012-*.json' | Select-Object -First 1
+        Copy-Item -LiteralPath $definition.FullName -Destination $registry
+        $id = (Get-Content -LiteralPath $definition.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).sin_id
+        $sample = Join-Path $fixtureRoot 'sample.ps1'
+        'Set-Content -Path output -Value text' | Set-Content -LiteralPath $sample -Encoding UTF8
+        $baseline = Join-Path $fixtureRoot 'baseline.json'
+        $out = Join-Path $fixtureRoot 'scan.json'
+        $counts = @{}; $counts[$id] = 0
+        @{ counts = $counts } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $baseline -Encoding UTF8
+        $engine = (Get-Process -Id $PID).Path
+        & $engine -NoProfile -File $script:Scanner -WorkspacePath $fixtureRoot -IncludeFiles $sample -BaselineJson $baseline -OutputJson $out -RatchetMode Permissive -FailOnCritical -Quiet
+        $LASTEXITCODE | Should -Be 1
+        $scan = Get-Content -LiteralPath $out -Raw -Encoding UTF8 | ConvertFrom-Json
+        $scan.critical | Should -Be 0
+        @($scan.regressions | Where-Object { $_.sinId -eq $id }).Count | Should -Be 1
+
+        $counts[$id] = 1
+        @{ counts = $counts } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $baseline -Encoding UTF8
+        & $engine -NoProfile -File $script:Scanner -WorkspacePath $fixtureRoot -IncludeFiles $sample -BaselineJson $baseline -OutputJson $out -RatchetMode Permissive -FailOnCritical -Quiet
+        $LASTEXITCODE | Should -Be 0
+        $counts[$id] = 2
+        @{ counts = $counts } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $baseline -Encoding UTF8
+        & $engine -NoProfile -File $script:Scanner -WorkspacePath $fixtureRoot -IncludeFiles $sample -BaselineJson $baseline -OutputJson $out -RatchetMode Strict -FailOnCritical -Quiet
+        $LASTEXITCODE | Should -Be 1
+        & $engine -NoProfile -File $script:Scanner -WorkspacePath $fixtureRoot -IncludeFiles $sample -BaselineJson $baseline -OutputJson $out -RatchetMode Off -FailOnCritical -Quiet
+        $LASTEXITCODE | Should -Be 0
+    }
+
     Context 'JUnit XML conversion of primary scan' {
 
         BeforeAll {
@@ -101,8 +133,7 @@ Describe 'Invoke-SINPatternScanner integration' {
     Context 'SIN-EXEMPT marker suppression (single-file scan)' {
 
         It 'suppresses an empty-catch (P002) finding when SIN-EXEMPT:P002 is on the same line' {
-            $fixtureName = 'temp-sinscan-fixture.ps1'
-            $fixturePath = Join-Path $script:Repo $fixtureName
+            $fixturePath = Join-Path $script:OutDir 'temp-sinscan-fixture.ps1'
             try {
                 @(
                     '# VersionTag: TEST',
@@ -112,7 +143,7 @@ Describe 'Invoke-SINPatternScanner integration' {
                 ) | Set-Content -LiteralPath $fixturePath -Encoding UTF8
 
                 $altJson = Join-Path $script:OutDir 'fixture-noexempt.json'
-                & $script:Scanner -IncludeFiles @($fixtureName) -RatchetMode Off -OutputJson $altJson -Quiet *>$null
+                & $script:Scanner -IncludeFiles @($fixturePath) -RatchetMode Off -OutputJson $altJson -Quiet *>$null
                 $j1 = Get-Content -LiteralPath $altJson -Raw | ConvertFrom-Json
                 $hits1 = @($j1.findings | Where-Object { $_.sinId -match 'P002|EMPTYCATCH' }).Count
                 $hits1 | Should -BeGreaterThan 0
@@ -125,7 +156,7 @@ Describe 'Invoke-SINPatternScanner integration' {
                 ) | Set-Content -LiteralPath $fixturePath -Encoding UTF8
 
                 $altJson2 = Join-Path $script:OutDir 'fixture-exempt.json'
-                & $script:Scanner -IncludeFiles @($fixtureName) -RatchetMode Off -OutputJson $altJson2 -Quiet *>$null
+                & $script:Scanner -IncludeFiles @($fixturePath) -RatchetMode Off -OutputJson $altJson2 -Quiet *>$null
                 $j2 = Get-Content -LiteralPath $altJson2 -Raw | ConvertFrom-Json
                 $hits2 = @($j2.findings | Where-Object { $_.sinId -match 'P002|EMPTYCATCH' }).Count
                 $hits2 | Should -Be 0

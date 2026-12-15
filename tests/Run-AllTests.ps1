@@ -11,8 +11,6 @@
     Writes JUnit XML output to testResults.xml in the workspace root.
 .PARAMETER RequirePester
     When $true, errors and exits if Pester 5+ is not available.
-.PARAMETER IncludeModuleValidation
-    Reserved for future module-validation passes. Currently accepted but not acted on.
 .PARAMETER Suite
     'Full' (default) runs every *.Tests.ps1. 'Core' runs a curated fast subset of the most
     important contract/unit tests (no workspace-wide scans or smoke suites) for quick PR cycles.
@@ -24,7 +22,6 @@
 [CmdletBinding()]
 param(
     [bool]   $RequirePester            = $false,
-    [switch] $IncludeModuleValidation,
     [switch] $PesterOnly,
     [ValidateSet('Full','Core')]
     [string] $Suite = 'Full'
@@ -51,14 +48,14 @@ $testsRoot   = $PSScriptRoot
 $repoRoot    = Split-Path $testsRoot -Parent
 $xmlOutput   = Join-Path $repoRoot 'testResults.xml'
 
-$testFiles = Get-ChildItem -Path $testsRoot -Filter '*.Tests.ps1' -File |
-    Sort-Object Name
+$testFiles = @(Get-ChildItem -Path $testsRoot -Filter '*.Tests.ps1' -File |
+    Sort-Object Name)
 
 if ($Suite -eq 'Core') {
     $coreNames = @(
         'SyntaxGuard','PwShGUICore','PwShGUI-IntegrityCore','PwShGUI-KillSwitch','PwShGUI-VersionManager',
         'PwShGUI-PSVersionStandards','PwShGUI-AutoCorrectGate','PwShGUI-EventLogAdapter','PwShGUI-ConvoVault',
-        'SINGovernance','VersionTag-Canonical','Invoke-SINPatternScanner','Invoke-PreCommitValidation',
+        'SINGovernance','VersionTag-Canonical','Invoke-SINPatternScanner','CI-Gates','Invoke-PreCommitValidation',
         'Invoke-StuckInPipeGate','Invoke-DeanBPipelineGate','Invoke-TheGateBouncer','Invoke-PipelineIntegration',
         'CronAiAthon-Pipeline','CronAiAthon-Scheduler','CronAiAthon-BugTracker','CronAiAthon-EventLog',
         'CronAiAthon-ErrorLinker','Start-LocalWebEngine','CertHubAndApprovalsSurface','AVPN-Tracker',
@@ -69,10 +66,7 @@ if ($Suite -eq 'Core') {
 }
 
 if ($testFiles.Count -eq 0) {
-    Write-Warning 'No *.Tests.ps1 files found under tests/.'
-    return [PSCustomObject]@{
-        summary = [PSCustomObject]@{ total = 0; passed = 0; failed = 0; skipped = 0 }
-    }
+    throw 'No *.Tests.ps1 files found under tests/.'
 }
 
 Write-Host "Discovered $($testFiles.Count) test file(s) under '$testsRoot'."
@@ -89,6 +83,7 @@ $pesterConfig.TestResult.OutputFormat = 'JUnitXml'
 
 # ── Run ───────────────────────────────────────────────────────────────────────
 $run = Invoke-Pester -Configuration $pesterConfig
+if ($null -eq $run) { throw 'Pester returned no result.' }
 
 # ── Build summary result ──────────────────────────────────────────────────────
 $total   = [int]$run.TotalCount
@@ -108,5 +103,8 @@ $result = [PSCustomObject]@{
 }
 
 Write-Host "Results: total=$total  passed=$passed  failed=$failed  skipped=$skipped"
+if ($total -le 0 -or $run.Result -ne 'Passed' -or [int]$run.FailedContainersCount -gt 0 -or [int]$run.FailedBlocksCount -gt 0) {
+    throw "Pester did not pass: result=$($run.Result), total=$total, failed=$failed, failed containers=$($run.FailedContainersCount), failed blocks=$($run.FailedBlocksCount)."
+}
 
 return $result
