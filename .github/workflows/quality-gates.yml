@@ -39,6 +39,12 @@ jobs:
             -NoPipelineDry `
             -NoSinScan
 
+          if ($null -eq $result -or -not $result.reportPath -or $result.PSObject.Properties.Name -notcontains 'failedStages') { throw 'Interop discovery returned an incomplete result.' }
+          if (@($result.failedStages).Count -gt 0) {
+            Write-Host "::error::Failed interop stages: $($result.failedStages -join ', ')"
+            exit 1
+          }
+
           # Fail on parse errors in any .ps1/.psm1/.psd1
           if ($result.parseErrFiles -gt 0) {
             Write-Host "::error::Parse errors detected in $($result.parseErrFiles) file(s). Fix before merge." -ForegroundColor Red

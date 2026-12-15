@@ -1248,11 +1248,11 @@ if ($FailOnCritical) {
             Write-ScanLog "[PIPELINE BLOCKED] $blockReason" 'Red'
             exit 1
         }
-        elseif ($critCount -gt 0) {
+        else {
             Write-ScanLog "[PIPELINE OK] $critCount CRITICAL finding(s) all within baseline tolerance. No regressions." 'Green'
         }
     }
-    else {
+    elseif ($critCount -gt 0) {
         Write-ScanLog "[PIPELINE BLOCKED] $critCount CRITICAL SIN finding(s). Fix before proceeding (or supply -BaselineJson + run once with -UpdateBaseline to ratchet)." 'Red'
         exit 1
     }

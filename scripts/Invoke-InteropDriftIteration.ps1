@@ -341,7 +341,7 @@ function Invoke-Verify-Parse {
 function Invoke-Verify-SinScan {
     if ($NoSinScan) { return [ordered]@{ skipped = $true } }
     $scanner = Join-Path $WorkspacePath 'tests\Invoke-SINPatternScanner.ps1'
-    if (-not (Test-Path -LiteralPath $scanner)) { return [ordered]@{ skipped = $true; reason = 'scanner not found' } }
+    if (-not (Test-Path -LiteralPath $scanner)) { return [ordered]@{ skipped = $false; ok = $false; error = 'scanner not found' } }
     $out = Join-Path $WorkspacePath ('reports\interop-iter\sin-scan-iter{0}.json' -f $Iteration)
     try {
         & $scanner -WorkspacePath $WorkspacePath -OutputJson $out -Quiet -Runtime Both 2>$null | Out-Null
@@ -412,7 +412,7 @@ function Invoke-CompletionAudit {
 
 function Invoke-IssueInventory {
     $scriptPath = Join-Path $WorkspacePath 'scripts\Invoke-PipelineIssueInventory.ps1'
-    if (-not (Test-Path -LiteralPath $scriptPath)) { return [ordered]@{ skipped = $true; reason = 'inventory-script-not-found' } }
+    if (-not (Test-Path -LiteralPath $scriptPath)) { return [ordered]@{ skipped = $false; ok = $false; error = 'inventory-script-not-found' } }
     try {
         $output = & $scriptPath -WorkspacePath $WorkspacePath -NoFix:$NoFix 2>&1
         $result = @($output | Where-Object { $_.PSObject.Properties.Name -contains 'gate' } | Select-Object -Last 1)
@@ -425,7 +425,7 @@ function Invoke-IssueInventory {
 function Invoke-GateBouncerForPath {
     param([string]$Path, [string]$Phase)
     $scriptPath = Join-Path $WorkspacePath 'scripts\Invoke-TheGateBouncer.ps1'
-    if (-not (Test-Path -LiteralPath $scriptPath) -or [string]::IsNullOrWhiteSpace($Path)) { return [ordered]@{ skipped = $true; reason = 'gate-or-target-unavailable' } }
+    if (-not (Test-Path -LiteralPath $scriptPath) -or [string]::IsNullOrWhiteSpace($Path)) { return [ordered]@{ skipped = $false; ok = $false; error = 'gate-or-target-unavailable' } }
     try {
         $output = & $scriptPath -WorkspacePath $WorkspacePath -TargetPath $Path -Phase $Phase -AllowDetour 2>&1
         $result = @($output | Where-Object { $_.PSObject.Properties.Name -contains 'gate' } | Select-Object -Last 1)
@@ -439,7 +439,7 @@ function Invoke-GateBouncerForPath {
 function Invoke-Verify-PipelineIntegrity {
     if ($NoPipelineDry) { return [ordered]@{ skipped = $true } }
     $script = Join-Path $WorkspacePath 'scripts\Invoke-PipelineIntegrityCheck.ps1'
-    if (-not (Test-Path -LiteralPath $script)) { return [ordered]@{ skipped = $true; reason = 'script not found' } }
+    if (-not (Test-Path -LiteralPath $script)) { return [ordered]@{ skipped = $false; ok = $false; error = 'pipeline integrity script not found' } }
     try {
         $log = & $script -WorkspacePath $WorkspacePath 2>&1 | Out-String
         return [ordered]@{ ok = $true; tail = ($log -split "`n" | Select-Object -Last 20) -join "`n" }
@@ -462,31 +462,35 @@ Add-Stage -Name 'discovery' -Status 'COMPLETE' -FindingsBefore 0 -FindingsAfter 
 $report.verify.issueInventory = Invoke-IssueInventory
 $inventoryTarget = if ($report.verify.issueInventory.created -and @($report.verify.issueInventory.created).Count -gt 0) { [string]$report.verify.issueInventory.created[0].path } else { 'scripts/Invoke-InteropDriftIteration.ps1' }
 $report.verify.gateBouncerPre = Invoke-GateBouncerForPath -Path $inventoryTarget -Phase 'PreRemediation'
-Add-Stage -Name 'issue-inventory' -Status $(if ($report.verify.issueInventory.skipped -eq $true) { 'SKIPPED' } elseif ($report.verify.issueInventory.error) { 'FAIL' } else { 'COMPLETE' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied $(if ($report.verify.issueInventory.bugsCreated) { [int]$report.verify.issueInventory.bugsCreated } else { 0 }) -Detail ('Inventory found {0} issue(s), created {1} Bug item(s), preserved {2} protected item(s).' -f $(if ($report.verify.issueInventory.issueCount) { $report.verify.issueInventory.issueCount } else { 0 }), $(if ($report.verify.issueInventory.bugsCreated) { $report.verify.issueInventory.bugsCreated } else { 0 }), $(if ($report.verify.issueInventory.protectedPreserved) { $report.verify.issueInventory.protectedPreserved } else { 0 }))
-Add-Stage -Name 'TheGateBouncer-pre' -Status $(if ($report.verify.gateBouncerPre.detourAllowed -eq $true) { 'RELAXED_DETOUR' } elseif ($report.verify.gateBouncerPre.skipped -eq $true) { 'SKIPPED' } else { 'BLOCKED' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied 0 -Detail ('Pre-remediation route={0}; reason={1}; validation={2}.' -f $inventoryTarget, $report.verify.gateBouncerPre.reason, $report.verify.gateBouncerPre.validationMode)
+Add-Stage -Name 'issue-inventory' -Status $(if ($report.verify.issueInventory.skipped -eq $true) { 'SKIPPED' } elseif ($report.verify.issueInventory.error) { 'FAIL' } else { 'COMPLETE' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied $(if (-not $NoFix -and $report.verify.issueInventory.bugsCreated) { [int]$report.verify.issueInventory.bugsCreated } else { 0 }) -Detail ('Inventory found {0} issue(s), {1} {2} Bug item(s), preserved {3} protected item(s).' -f $(if ($report.verify.issueInventory.issueCount) { $report.verify.issueInventory.issueCount } else { 0 }), $(if ($NoFix) { 'would create' } else { 'created' }), $(if ($report.verify.issueInventory.bugsCreated) { $report.verify.issueInventory.bugsCreated } else { 0 }), $(if ($report.verify.issueInventory.protectedPreserved) { $report.verify.issueInventory.protectedPreserved } else { 0 }))
+Add-Stage -Name 'TheGateBouncer-pre' -Status $(if ($report.verify.gateBouncerPre.error) { 'FAIL' } elseif ($report.verify.gateBouncerPre.detourAllowed -eq $true) { 'RELAXED_DETOUR' } else { 'BLOCKED' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied 0 -Detail ('Pre-remediation route={0}; reason={1}; validation={2}; error={3}.' -f $inventoryTarget, $report.verify.gateBouncerPre.reason, $report.verify.gateBouncerPre.validationMode, $report.verify.gateBouncerPre.error)
 
 $preFixCount = $report.findings.Count
 Write-Host ("[iter {0}] auto-fix... (relpath findings={1})" -f $Iteration, ($report.findings | Where-Object { $_.category -eq 'RELPATH' -and $_.autoFixable -eq $true } | Measure-Object).Count) -ForegroundColor Cyan
-Invoke-AutoFix-RelPaths
+if (-not $report.verify.issueInventory.error -and $report.verify.gateBouncerPre.detourAllowed -eq $true) { Invoke-AutoFix-RelPaths }
 Write-Host ("[iter {0}] auto-fix manifest..." -f $Iteration) -ForegroundColor Cyan
-Invoke-AutoFix-Manifest
-Add-Stage -Name 'auto-fix' -Status $(if ($NoFix) { 'SKIPPED' } else { 'COMPLETE' }) -FindingsBefore $preFixCount -FindingsAfter $report.findings.Count -FixesApplied $report.fixes.Count -Detail ('Applied {0} safe mechanical fixes.' -f $report.fixes.Count)
+if (-not $report.verify.issueInventory.error -and $report.verify.gateBouncerPre.detourAllowed -eq $true) { Invoke-AutoFix-Manifest }
+Add-Stage -Name 'auto-fix' -Status $(if ($NoFix -or $report.verify.issueInventory.error -or $report.verify.gateBouncerPre.detourAllowed -ne $true) { 'SKIPPED' } else { 'COMPLETE' }) -FindingsBefore $preFixCount -FindingsAfter $report.findings.Count -FixesApplied $report.fixes.Count -Detail ('Applied {0} safe mechanical fixes.' -f $report.fixes.Count)
 $report.verify.gateBouncerPost = Invoke-GateBouncerForPath -Path $inventoryTarget -Phase 'PostRemediation'
-Add-Stage -Name 'TheGateBouncer-post' -Status $(if ($report.verify.gateBouncerPost.detourAllowed -eq $true) { 'RELAXED_DETOUR' } elseif ($report.verify.gateBouncerPost.skipped -eq $true) { 'SKIPPED' } else { 'BLOCKED' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied 0 -Detail ('Post-remediation route={0}; reason={1}; validation={2}.' -f $inventoryTarget, $report.verify.gateBouncerPost.reason, $report.verify.gateBouncerPost.validationMode)
+Add-Stage -Name 'TheGateBouncer-post' -Status $(if ($report.verify.gateBouncerPost.error) { 'FAIL' } elseif ($report.verify.gateBouncerPost.detourAllowed -eq $true) { 'RELAXED_DETOUR' } else { 'BLOCKED' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied 0 -Detail ('Post-remediation route={0}; reason={1}; validation={2}; error={3}.' -f $inventoryTarget, $report.verify.gateBouncerPost.reason, $report.verify.gateBouncerPost.validationMode, $report.verify.gateBouncerPost.error)
 
 $deanBResult = [ordered]@{ skipped = $true; reason = 'disabled' }
-if (-not $NoDeanB) {
-    $deanBInput = Join-Path (Join-Path $WorkspacePath 'temp') ('deanb-findings-iter{0}.json' -f $Iteration)
-    $report | ConvertTo-Json -Depth 8 | Out-File -LiteralPath $deanBInput -Encoding UTF8 -Force
+if (-not $NoDeanB -and -not $report.verify.issueInventory.error -and $report.verify.gateBouncerPre.detourAllowed -eq $true -and $report.verify.gateBouncerPost.detourAllowed -eq $true) {
     try {
+        $stagingDir = Join-Path $WorkspacePath 'temp'
+        $null = New-Item -ItemType Directory -Path $stagingDir -Force -ErrorAction Stop
+        $deanBInput = Join-Path $stagingDir ('deanb-findings-iter{0}.json' -f $Iteration)
+        $report | ConvertTo-Json -Depth 8 | Out-File -LiteralPath $deanBInput -Encoding UTF8 -Force -ErrorAction Stop
+        $null = Get-Content -LiteralPath $deanBInput -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         $deanBResult = & (Join-Path $WorkspacePath 'scripts\Invoke-DeanBPipelineGate.ps1') -WorkspacePath $WorkspacePath -FindingsPath $deanBInput -Iteration $Iteration -BatchSize 7 -NoFix:$NoFix | Select-Object -Last 1
+        if ($null -eq $deanBResult) { throw 'DeanB returned no result' }
     }
     catch {
         $deanBResult = [ordered]@{ skipped = $false; ok = $false; error = $_.Exception.Message }
     }
 }
 $report.verify.deanB = $deanBResult
-$deanBHasError = ($deanBResult -is [object] -and $deanBResult.PSObject.Properties.Name -contains 'error' -and -not [string]::IsNullOrWhiteSpace([string]$deanBResult.error))
+$deanBHasError = -not [string]::IsNullOrWhiteSpace([string]$deanBResult.error)
 Add-Stage -Name 'Digital Effluence and nauance blender' -Status $(if ($deanBResult.skipped -eq $true) { 'SKIPPED' } elseif ($deanBHasError) { 'STOP' } else { 'COMPLETE' }) -FindingsBefore $report.findings.Count -FindingsAfter $report.findings.Count -FixesApplied $(if ($deanBResult.createdFixItems) { [int]$deanBResult.createdFixItems } else { 0 }) -Detail ('DeanB gate created {0} bounded fix item(s); stopReason={1}.' -f $(if ($deanBResult.createdFixItems) { $deanBResult.createdFixItems } else { 0 }), $(if ($deanBResult.stopReason) { $deanBResult.stopReason } elseif ($deanBHasError) { $deanBResult.error } else { '' }))
 
 Write-Host ("[iter {0}] verify parse..." -f $Iteration) -ForegroundColor Cyan
@@ -514,11 +518,13 @@ $report.summary.bySeverity = ($report.findings | Group-Object severity | ForEach
         ForEach-Object { $_ } | Out-String) -replace "`r", ''
 $report.summary.byCategory = ($report.findings | Group-Object category | ForEach-Object { '{0}={1}' -f $_.Name, $_.Count }) -join ', '
 $report.summary.stageCount = @($report.stages).Count
+$report.summary.failedStages = @($report.stages | Where-Object { $_.status -in @('FAIL', 'STOP', 'BLOCKED') } | ForEach-Object { $_.name })
 $report.summary.stageBreakdown = (@($report.stages) | ForEach-Object { '{0}:{1}' -f $_.id, $_.status }) -join ', '
 $report.completedAt = (Get-Date -Format 'o')
 
 $outFile = Join-Path $WorkspacePath ('reports\interop-iter\iter-{0}.json' -f $Iteration)
-$report | ConvertTo-Json -Depth 8 | Out-File -FilePath $outFile -Encoding UTF8 -Force
+$null = New-Item -ItemType Directory -Path (Split-Path -Parent $outFile) -Force -ErrorAction Stop
+$report | ConvertTo-Json -Depth 8 | Out-File -FilePath $outFile -Encoding UTF8 -Force -ErrorAction Stop
 
 Write-Host ("[iter {0}] DONE  findings={1} fixes={2} parseErrFiles={3} sinTotal={4}" -f `
         $Iteration, $report.summary.findingsTotal, $report.summary.fixesApplied,
@@ -544,6 +550,7 @@ foreach ($stage in @($report.stages)) {
     inventoryIssues      = ($(if ($report.verify.issueInventory.issueCount) { $report.verify.issueInventory.issueCount } else { 0 }))
     randomSinBatch       = $report.verify.randomSinBatch
     completionAudit      = $report.verify.completionAudit
+    failedStages         = @($report.summary.failedStages)
     reportPath           = $outFile
 }
 
