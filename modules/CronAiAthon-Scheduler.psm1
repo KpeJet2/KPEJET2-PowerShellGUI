@@ -1245,7 +1245,7 @@ function Add-CronJobHistory {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)] [string]$WorkspacePath,
-        [Parameter(Mandatory)] [hashtable]$JobResult
+        [Parameter(Mandatory)] [System.Collections.IDictionary]$JobResult
     )
 
     $histPath = Get-CronHistoryPath -WorkspacePath $WorkspacePath

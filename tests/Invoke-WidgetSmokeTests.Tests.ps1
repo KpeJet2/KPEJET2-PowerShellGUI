@@ -679,7 +679,7 @@ Describe 'MCP Service Config Functions' -Tag 'MCP' {
     }
 
     It 'Get-MCPConfigPath returns a path' -Skip:(-not $script:MCPLoaded) {
-        $path = Get-MCPConfigPath
+        $path = Get-MCPConfigPath -ProjectRoot $script:WS
         $path | Should -Not -BeNullOrEmpty
     }
 
@@ -697,12 +697,12 @@ Describe 'MCP Service Config Functions' -Tag 'MCP' {
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Describe 'Scan Dashboard Functions' -Tag 'ScanDashboard' {
 
+    # -Skip conditions are evaluated at discovery, so the gate must be set here, not in BeforeAll.
+    $script:SDLoaded = Test-Path -LiteralPath (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
+
     BeforeAll {
-        $sdScript = (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
-        $script:SDLoaded = $false
-        if (Test-Path $sdScript) {
-            . $sdScript
-            $script:SDLoaded = $true
+        if ($script:SDLoaded) {
+            . (Join-Path $script:ScDir 'Show-ScanDashboard.ps1')
         }
     }
 
