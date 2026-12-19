@@ -56,7 +56,7 @@ if (-not (Test-Path $reportsDir)) {
 }
 
 $allFiles = @(Get-ChildItem -Path $resolvedPath -Recurse -Include '*.ps1', '*.psm1' -File -ErrorAction SilentlyContinue |
-    Where-Object { -not (Test-ExcludedPath -FilePath $_.FullName -Exclusions $Exclude) })
+    Where-Object { -not (Test-ExcludedPath -FilePath $_.FullName.Substring($resolvedPath.Length) -Exclusions $Exclude) })
 
 # ── scan patterns ─────────────────────────────────────────────────────────────
 #   Each entry: Id (report label), Regex (match trigger)
