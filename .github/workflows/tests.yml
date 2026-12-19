@@ -12,6 +12,10 @@ on:
     # Nightly at 02:00 UTC for full pipeline convergence check
     - cron: '0 2 * * *'
 
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # ── Full Pester suite via Run-AllTests.ps1 ────────────────────────────────
   pester-full:

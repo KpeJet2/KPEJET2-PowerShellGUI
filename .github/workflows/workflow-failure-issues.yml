@@ -1,0 +1,44 @@
+# Logs (or updates) one tracking issue per failing workflow so CI failures are never silent.
+name: Workflow Failure Issues
+
+on:
+  workflow_run:
+    workflows: ["Quality Gates", "Security Gates", "SIN Pattern Scan", "Tests"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  log-failure:
+    name: Log failure as issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event != 'pull_request'
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Create or update issue
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const title = `CI failure: ${run.name}`;
+            const body = [
+              `Workflow **${run.name}** failed on \`${run.head_branch}\` (${run.event}).`,
+              `Run: ${run.html_url}`,
+              `Commit: ${run.head_sha}`
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', labels: 'ci-failure', per_page: 100
+            });
+            const existing = open.find(i => i.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body, labels: ['ci-failure'] });
+            }

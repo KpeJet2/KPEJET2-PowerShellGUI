@@ -9,6 +9,10 @@ on:
     branches: [main, develop, 'release/**']
   workflow_dispatch:
 
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # ── Secret leak scan ──────────────────────────────────────────────────────
   # Scans changed files for PEM private key material and known secret markers.
