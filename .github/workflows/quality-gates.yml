@@ -9,6 +9,10 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
+concurrency:
+  group: quality-gates-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # ── P1: Parse-health gate ─────────────────────────────────────────────────
   # Runs Invoke-InteropDriftIteration.ps1 in discovery-only mode and fails if

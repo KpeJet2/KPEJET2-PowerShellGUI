@@ -27,6 +27,10 @@ on:
       - '.snapshots/**'
   workflow_dispatch:
 
+concurrency:
+  group: sin-scan-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   sin-scan:
     runs-on: windows-latest
@@ -168,6 +172,8 @@ jobs:
   refine-smoke-matrix:
     runs-on: windows-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
