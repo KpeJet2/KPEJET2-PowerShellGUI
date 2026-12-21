@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "CronAiAthon-Pipeline/item-1",
+  "title": "Canonical pipeline item (advisory)",
+  "type": "object",
+  "required": ["id", "type", "title", "status", "priority", "category", "created", "modified"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "type": { "type": "string", "enum": ["FeatureRequest", "Bug", "Items2ADD", "Bugs2FIX", "ToDo"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "description": { "type": "string", "maxLength": 65536 },
+    "status": { "type": "string", "enum": ["OPEN", "PLANNED", "IN_PROGRESS", "TESTING", "BLOCKED", "DONE", "CLOSED", "PENDING_APPROVAL", "AUTO_APPROVED", "FAILED"] },
+    "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+    "category": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created": { "type": "string", "format": "date-time" },
+    "modified": { "type": "string", "format": "date-time" },
+    "affectedFiles": {
+      "type": "array",
+      "maxItems": 128,
+      "items": { "type": "string", "minLength": 1, "maxLength": 1024 }
+    }
+  },
+  "additionalProperties": true,
+  "x-legacyAliases": {
+    "id": ["todo_id"],
+    "description": ["detail"],
+    "created": ["created_at", "createdAt"],
+    "modified": ["modified_at", "modifiedAt", "lastUpdated"],
+    "affectedFiles": ["affects", "file_refs"]
+  }
+}

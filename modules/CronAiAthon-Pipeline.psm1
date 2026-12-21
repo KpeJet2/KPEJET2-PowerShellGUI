@@ -101,6 +101,116 @@ function Get-PipelineDescriptionValue {
 
 # ========================== PIPELINE ITEM SCHEMA ==========================
 
+function Test-PipelineItemSchema {
+    <#
+    .SYNOPSIS  Inspect an item against the advisory contract without changing it.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [AllowNull()] $Item)
+
+    if (-not (Get-Variable -Name PipelineItemContractSchema -Scope Script -ErrorAction SilentlyContinue)) {
+        $schemaPath = Join-Path (Join-Path (Join-Path (Split-Path $PSScriptRoot -Parent) 'config') 'schemas') 'pipeline-item.schema.json'
+        $script:PipelineItemContractSchema = Get-Content -LiteralPath $schemaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    }
+    $schema = $script:PipelineItemContractSchema
+    $issues = [System.Collections.Generic.List[object]]::new()
+    $normalized = [ordered]@{}
+    if ($null -eq $Item -or $Item -is [array] -or $Item -is [string] -or $Item -is [ValueType]) {
+        $issues.Add([pscustomobject]@{ code = 'invalid-object'; field = ''; message = 'Item must be an object.' })
+        return [pscustomobject]@{ valid = $false; item = $normalized; issues = @($issues.ToArray()) }
+    }
+
+    $values = @{}
+    if ($Item -is [System.Collections.IDictionary]) {
+        foreach ($key in $Item.Keys) { $values[[string]$key] = $Item[$key] }
+    } else {
+        foreach ($property in $Item.PSObject.Properties) { $values[$property.Name] = $property.Value }
+    }
+    foreach ($property in $schema.properties.PSObject.Properties) {
+        $name = $property.Name
+        $rule = $property.Value
+        $names = @($name)
+        $aliasProperty = $schema.'x-legacyAliases'.PSObject.Properties[$name]
+        if ($null -ne $aliasProperty) { $names += @($aliasProperty.Value) }
+        $present = @($names | Where-Object { $values.ContainsKey($_) })
+        if (@($present).Count -eq 0) {
+            if (@($schema.required) -contains $name) {
+                $issues.Add([pscustomobject]@{ code = 'missing'; field = $name; message = 'Required field is missing.' })
+            }
+            continue
+        }
+        $value = $values[$present[0]]
+        foreach ($alias in @($present | Select-Object -Skip 1)) {
+            $left = ConvertTo-Json -InputObject $value -Depth 10 -Compress
+            $right = ConvertTo-Json -InputObject $values[$alias] -Depth 10 -Compress
+            $equal = $left -ceq $right
+            if (-not $equal -and $name -in @('created', 'modified')) {
+                $firstTime = [datetimeoffset]::MinValue
+                $secondTime = [datetimeoffset]::MinValue
+                $firstText = if ($value -is [datetime]) { $value.ToString('o') } else { [string]$value }
+                $secondText = if ($values[$alias] -is [datetime]) { $values[$alias].ToString('o') } else { [string]$values[$alias] }
+                if ($firstText -match '(Z|[+-]\d{2}:\d{2})$' -and $secondText -match '(Z|[+-]\d{2}:\d{2})$' -and
+                    [datetimeoffset]::TryParse($firstText, [ref]$firstTime) -and [datetimeoffset]::TryParse($secondText, [ref]$secondTime)) {
+                    $equal = $firstTime -eq $secondTime
+                }
+            }
+            if (-not $equal) {
+                $issues.Add([pscustomobject]@{ code = 'ambiguous-alias'; field = $name; message = "Conflicting fields: $($present[0]) and $alias." })
+            }
+        }
+        if ($name -eq 'affectedFiles' -and $value -is [string]) { $value = @($value) }
+        if (($name -eq 'created' -or $name -eq 'modified') -and $value -is [datetime]) {
+            $value = $value.ToString('o')
+        }
+        if ($name -eq 'type' -and $value -is [string]) {
+            if ($value.Trim() -ieq 'TodoItem') { $value = 'ToDo' }
+            else { $value = ConvertTo-PipelineItemType -Type $value }
+        }
+        if ($name -eq 'status' -and $value -is [string]) { $value = ConvertTo-PipelineStatus -Status $value }
+        if ($name -eq 'priority' -and $value -is [string]) { $value = $value.Trim().ToUpperInvariant() }
+        $normalized[$name] = $value
+
+        if ($rule.type -eq 'array') {
+            if ($value -isnot [array]) {
+                $issues.Add([pscustomobject]@{ code = 'invalid-type'; field = $name; message = 'Expected an array of file references.' })
+                continue
+            }
+            if (@($value).Count -gt $rule.maxItems) {
+                $issues.Add([pscustomobject]@{ code = 'size'; field = $name; message = "Maximum $($rule.maxItems) file references." })
+            }
+            foreach ($path in $value) {
+                if ($path -isnot [string] -or [string]::IsNullOrWhiteSpace($path) -or $path.Length -gt $rule.items.maxLength -or
+                    $path -match '(^[\\/]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)|[\x00-\x1f]|://)') {
+                    $issues.Add([pscustomobject]@{ code = 'invalid-reference'; field = $name; message = 'Expected a bounded workspace-relative file reference without traversal.' })
+                }
+            }
+            continue
+        }
+        if ($value -isnot [string]) {
+            $issues.Add([pscustomobject]@{ code = 'invalid-type'; field = $name; message = 'Expected a string.' })
+            continue
+        }
+        if (($rule.PSObject.Properties.Name -contains 'minLength' -and ([string]::IsNullOrWhiteSpace($value) -or $value.Length -lt $rule.minLength)) -or
+            ($rule.PSObject.Properties.Name -contains 'maxLength' -and $value.Length -gt $rule.maxLength)) {
+            $issues.Add([pscustomobject]@{ code = 'size'; field = $name; message = 'String is empty or outside its length bounds.' })
+        }
+        if ($rule.PSObject.Properties.Name -contains 'pattern' -and $value -cnotmatch $rule.pattern) {
+            $issues.Add([pscustomobject]@{ code = 'invalid-format'; field = $name; message = 'String does not match the required format.' })
+        }
+        if ($rule.PSObject.Properties.Name -contains 'enum' -and @($rule.enum) -cnotcontains $value) {
+            $issues.Add([pscustomobject]@{ code = 'invalid-value'; field = $name; message = 'Value is not in the contract enumeration.' })
+        }
+        if ($rule.PSObject.Properties.Name -contains 'format' -and $rule.format -eq 'date-time') {
+            $parsed = [datetimeoffset]::MinValue
+            if ($value -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$' -or
+                -not [datetimeoffset]::TryParse($value, [ref]$parsed)) {
+                $issues.Add([pscustomobject]@{ code = 'invalid-format'; field = $name; message = 'Expected an ISO 8601 timestamp with timezone.' })
+            }
+        }
+    }
+    return [pscustomobject]@{ valid = (@($issues.ToArray()).Count -eq 0); item = $normalized; issues = @($issues.ToArray()) }
+}
+
 function New-PipelineItem {
     <#
     .SYNOPSIS  Create a new pipeline item with full metadata and session counter.
@@ -2348,6 +2458,7 @@ function Show-PipelineHelp {
     Stub: list pending work here.
 #>
 Export-ModuleMember -Function @(
+    'Test-PipelineItemSchema',
     'New-PipelineItem',
     'ConvertTo-PipelineItemType',
     'ConvertTo-PipelineStatus',
