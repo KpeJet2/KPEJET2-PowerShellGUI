@@ -1,0 +1,99 @@
+{
+  "id": "Items2ADD-20261221143302-9a343715",
+  "type": "Items2ADD",
+  "title": "Add a PS5.1 Pester lane and a Linux (ubuntu) lane for pipeline modules; the Dual-Engine Test Gate is currently unmet",
+  "description": "All 11 PowerShell CI jobs run on windows-latest, and the Pester suites run only under pwsh. Impact: Neither PS5.1 fallback regressions nor Linux regressions are detected, even though the instructions require dual-engine smoke tests and contributors use Linux devcontainers. Evidence: .github/workflows/tests.yml:21-54 pester-full runs-on windows-latest, shell pwsh only; PS5.1 is used only for parser smoke (tests.yml:120-121) and refine smoke (sin-scan.yml:186-192); quality-gates.yml, security.yml, sin-scan.yml: every PowerShell job runs-on windows-latest. Suggested fix: Add a matrix of {windows/powershell, windows/pwsh, ubuntu/pwsh} running the Core suite. Keep ubuntu as continue-on-error until PRV-25 and PRV-26 land, then make it blocking. Verify: All three lanes report test totals, and engine/OS are shown in the output.",
+  "priority": "HIGH",
+  "status": "OPEN",
+  "source": "Subagent",
+  "category": "testing",
+  "suggestedBy": "GitHub-Copilot",
+  "affectedFiles": [
+    ".github/workflows/tests.yml",
+    "tests/Run-AllTests.ps1"
+  ],
+  "sinId": "",
+  "sinPattern": "",
+  "parentId": "",
+  "created": "2026-12-21T14:33:02.0817620Z",
+  "modified": "2026-12-21T14:33:02.0817620Z",
+  "acknowledged": null,
+  "plannedAt": null,
+  "executedAt": null,
+  "completedAt": null,
+  "sessionModCount": 1,
+  "executionAgent": "",
+  "executionMethod": "",
+  "tags": [
+    "review:PIPELINE-REVIEW-20261221",
+    "prv:PRV-30",
+    "wave:4",
+    "feature:pipeline",
+    "phase:discover",
+    "domain:ci-lanes",
+    "hetero:runtime"
+  ],
+  "notes": "PIPELINE-REVIEW-20261221 PRV-30 | wave 4 (Heterogeneity hardening & CI lanes) | recommended order 29/42 | dependsOn: PRV-25 (Bug-20261221143302-8a592d2d) | umbrella: ToDo-20261221143302-de0b61dd",
+  "linkedBugs": [],
+  "linkedFeatures": [],
+  "result": null,
+  "outlineTag": "OUTLINE-PROTO-v0",
+  "outlinePhase": "assessment",
+  "outlineVersion": "v0",
+  "bugReferrals": [],
+  "bugResurfaced": false,
+  "firstSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "lastSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "implementedAt": null,
+  "reopenedAt": null,
+  "fixesImplementedCount": 0,
+  "filesFixedCount": 0,
+  "filesRemainingCount": 0,
+  "countermeasures": [],
+  "bugHistory": [],
+  "recyclable": false,
+  "recycleCount": 0,
+  "recycleVersion": 0,
+  "recycleHistory": [],
+  "recycleAttempts": [],
+  "currentAttemptId": null,
+  "planMetadata": null,
+  "implementationMetadata": null,
+  "approvalHistory": [],
+  "approvalState": "NOT_REQUIRED",
+  "reapprovedAt": null,
+  "actionPlanning": {
+    "reviewRef": "PIPELINE-REVIEW-20261221",
+    "seq": "PRV-30",
+    "umbrellaId": "ToDo-20261221143302-de0b61dd",
+    "wave": 4,
+    "waveName": "Heterogeneity hardening & CI lanes",
+    "order": 29,
+    "dependsOn": [
+      "PRV-25"
+    ],
+    "dependsOnIds": [
+      "Bug-20261221143302-8a592d2d"
+    ],
+    "blocks": [
+      "PRV-32"
+    ],
+    "blocksIds": [
+      "Bug-20261221143302-5a347c3b"
+    ],
+    "onCriticalPath": false,
+    "integrationDomain": "ci-lanes",
+    "heterogeneityAxis": "runtime",
+    "effort": "M",
+    "implementationRisk": "LOW",
+    "evidence": [
+      ".github/workflows/tests.yml:21-54 pester-full runs-on windows-latest, shell pwsh only",
+      "PS5.1 is used only for parser smoke (tests.yml:120-121) and refine smoke (sin-scan.yml:186-192)",
+      "quality-gates.yml, security.yml, sin-scan.yml: every PowerShell job runs-on windows-latest"
+    ],
+    "suggestedFix": "Add a matrix of {windows/powershell, windows/pwsh, ubuntu/pwsh} running the Core suite. Keep ubuntu as continue-on-error until PRV-25 and PRV-26 land, then make it blocking.",
+    "verification": "All three lanes report test totals, and engine/OS are shown in the output.",
+    "reviewedAt": "2026-12-21T14:33:02.0817620Z",
+    "reviewMethod": "static code review + registry/queue data analysis (pwsh unavailable in review host; no runtime execution)"
+  }
+}

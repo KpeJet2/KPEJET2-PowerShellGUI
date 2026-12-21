@@ -1,0 +1,652 @@
+{
+  "id": "ToDo-20261221143302-de0b61dd",
+  "type": "ToDo",
+  "title": "Action planning: sequence PIPELINE-REVIEW-20261221 findings (42 items, 6 waves) for modular implementation",
+  "description": "Umbrella for the PIPELINE-REVIEW-20261221 full pipeline review (42 verified findings: HIGH 14, MEDIUM 18, LOW 10). Planning phase: confirm wave order, assign owners, move items OPEN -> PLANNED wave by wave. Waves: W0 Safety rails & contracts (5); W1 Core module correctness (7); W2 Integration convergence (10); W3 Data reconciliation & backlog hygiene (5); W4 Heterogeneity hardening & CI lanes (8); W5 Feedback loop & governance (7). Critical path: PRV-01 -> PRV-05 -> PRV-14 -> PRV-15 -> PRV-16 -> PRV-17. Ordering rules: security first; contracts/tests before conversions; single writer before data repair; measure (advisory lanes) before enforce; ratchet last. Plan document: docs/PIPELINE-REVIEW-20261221-ACTION-PLAN.md. Post-log step: run Invoke-PipelineArtifactRefresh (items were added with SkipArtifactRefresh semantics).",
+  "priority": "HIGH",
+  "status": "OPEN",
+  "source": "Subagent",
+  "category": "maintenance",
+  "suggestedBy": "GitHub-Copilot",
+  "affectedFiles": [
+    "docs/PIPELINE-REVIEW-20261221-ACTION-PLAN.md"
+  ],
+  "sinId": "",
+  "sinPattern": "",
+  "parentId": "",
+  "created": "2026-12-21T14:33:02.0817620Z",
+  "modified": "2026-12-21T14:33:02.0817620Z",
+  "acknowledged": null,
+  "plannedAt": null,
+  "executedAt": null,
+  "completedAt": null,
+  "sessionModCount": 1,
+  "executionAgent": "",
+  "executionMethod": "",
+  "tags": [
+    "review:PIPELINE-REVIEW-20261221",
+    "role:umbrella",
+    "feature:pipeline",
+    "feature:self-review",
+    "phase:discover",
+    "phase:design"
+  ],
+  "notes": "PIPELINE-REVIEW-20261221 umbrella | children are linked through actionPlanning.umbrellaId instead of parentId, which avoids Invoke-BugStatusRollup lookups on a non-Bug parent",
+  "linkedBugs": [
+    "Bug-20261221143302-48b4606f",
+    "Bug-20261221143302-a5c1b560",
+    "Bug-20261221143302-f211b07e",
+    "Bug-20261221143302-1c2d39d8",
+    "Bug-20261221143302-dea0c21a",
+    "Bug-20261221143302-606fff0e",
+    "Bug-20261221143302-90ea29fb",
+    "Bug-20261221143302-b4c97312",
+    "Bug-20261221143302-560cbf7c",
+    "Bug-20261221143302-2814d8be",
+    "Bug-20261221143302-ea20e555",
+    "Bug-20261221143302-88fde852",
+    "Bug-20261221143302-067d62d6",
+    "Bug-20261221143302-e1ffcee4",
+    "Bug-20261221143302-bc882cce",
+    "Bug-20261221143302-0e81e86e",
+    "Bug-20261221143302-c61aed3a",
+    "Bug-20261221143302-73434a2d",
+    "Bug-20261221143302-1b8b50c6",
+    "Bug-20261221143302-595fb92a",
+    "Bug-20261221143302-22206339",
+    "Bug-20261221143302-56a6a0ea",
+    "Bug-20261221143302-2df916f1",
+    "Bug-20261221143302-8942f2a2",
+    "Bug-20261221143302-caac3e26",
+    "Bug-20261221143302-8a592d2d",
+    "Bug-20261221143302-bf62135a",
+    "Bug-20261221143302-0941e875",
+    "Bug-20261221143302-5a347c3b",
+    "Bug-20261221143302-b92f693b",
+    "Bug-20261221143302-2ad19cce",
+    "Bug-20261221143302-2b9c3f29",
+    "Bug-20261221143302-6657d0d7",
+    "Bug-20261221143302-acd5d66a",
+    "Bug-20261221143302-c49f6a63",
+    "Bug-20261221143302-904a47c4",
+    "Bug-20261221143302-1eea6576"
+  ],
+  "linkedFeatures": [],
+  "result": null,
+  "outlineTag": "OUTLINE-PROTO-v0",
+  "outlinePhase": "assessment",
+  "outlineVersion": "v0",
+  "bugReferrals": [],
+  "bugResurfaced": false,
+  "firstSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "lastSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "implementedAt": null,
+  "reopenedAt": null,
+  "fixesImplementedCount": 0,
+  "filesFixedCount": 0,
+  "filesRemainingCount": 0,
+  "countermeasures": [],
+  "bugHistory": [],
+  "recyclable": false,
+  "recycleCount": 0,
+  "recycleVersion": 0,
+  "recycleHistory": [],
+  "recycleAttempts": [],
+  "currentAttemptId": null,
+  "planMetadata": null,
+  "implementationMetadata": null,
+  "approvalHistory": [],
+  "approvalState": "NOT_REQUIRED",
+  "reapprovedAt": null,
+  "actionPlanning": {
+    "reviewRef": "PIPELINE-REVIEW-20261221",
+    "role": "umbrella",
+    "waves": [
+      {
+        "wave": 0,
+        "name": "Safety rails & contracts",
+        "goal": "Close CI security holes and define the schema, single-writer persistence layer and contract tests that every later change builds on.",
+        "items": [
+          "PRV-03",
+          "PRV-01",
+          "PRV-02",
+          "PRV-05",
+          "PRV-04"
+        ]
+      },
+      {
+        "wave": 1,
+        "name": "Core module correctness",
+        "goal": "Fix CronAiAthon-Pipeline.psm1 defects on top of the W0 writer and tests so the domain API is trustworthy.",
+        "items": [
+          "PRV-06",
+          "PRV-07",
+          "PRV-08",
+          "PRV-09",
+          "PRV-10",
+          "PRV-11",
+          "PRV-12"
+        ]
+      },
+      {
+        "wave": 2,
+        "name": "Integration convergence",
+        "goal": "Route scripts, scheduler and error linker through the module API; make enumeration queue-aware; remove duplicated logic.",
+        "items": [
+          "PRV-14",
+          "PRV-15",
+          "PRV-27",
+          "PRV-19",
+          "PRV-20",
+          "PRV-21",
+          "PRV-22",
+          "PRV-35",
+          "PRV-23",
+          "PRV-36"
+        ]
+      },
+      {
+        "wave": 3,
+        "name": "Data reconciliation & backlog hygiene",
+        "goal": "One-time, backed-up migrations: reconcile registry/queue, normalise heterogeneous schemas, shrink oversized items, triage stale WIP, refresh artifacts.",
+        "items": [
+          "PRV-13",
+          "PRV-16",
+          "PRV-17",
+          "PRV-18",
+          "PRV-24"
+        ]
+      },
+      {
+        "wave": 4,
+        "name": "Heterogeneity hardening & CI lanes",
+        "goal": "Make behaviour identical across Windows/Linux, PS5.1/PS7 and encodings; add the missing engine/OS CI lanes.",
+        "items": [
+          "PRV-25",
+          "PRV-30",
+          "PRV-26",
+          "PRV-31",
+          "PRV-32",
+          "PRV-28",
+          "PRV-29",
+          "PRV-42"
+        ]
+      },
+      {
+        "wave": 5,
+        "name": "Feedback loop & governance",
+        "goal": "Feed CI findings back into the pipeline, restore cross-run drift baselines and ratchet advisory gates.",
+        "items": [
+          "PRV-33",
+          "PRV-34",
+          "PRV-39",
+          "PRV-40",
+          "PRV-37",
+          "PRV-38",
+          "PRV-41"
+        ]
+      }
+    ],
+    "criticalPath": [
+      "PRV-01",
+      "PRV-05",
+      "PRV-14",
+      "PRV-15",
+      "PRV-16",
+      "PRV-17"
+    ],
+    "criticalPathIds": [
+      "Items2ADD-20261221143302-b9a118b1",
+      "Items2ADD-20261221143302-0db1abc3",
+      "Bug-20261221143302-ea20e555",
+      "Bug-20261221143302-88fde852",
+      "Bug-20261221143302-56a6a0ea",
+      "Bug-20261221143302-2df916f1"
+    ],
+    "orderedItems": [
+      {
+        "order": 1,
+        "seq": "PRV-03",
+        "id": "Bug-20261221143302-48b4606f",
+        "type": "Bug",
+        "wave": 0,
+        "priority": "HIGH",
+        "dependsOn": []
+      },
+      {
+        "order": 2,
+        "seq": "PRV-01",
+        "id": "Items2ADD-20261221143302-b9a118b1",
+        "type": "Items2ADD",
+        "wave": 0,
+        "priority": "HIGH",
+        "dependsOn": []
+      },
+      {
+        "order": 3,
+        "seq": "PRV-02",
+        "id": "Bug-20261221143302-a5c1b560",
+        "type": "Bug",
+        "wave": 0,
+        "priority": "HIGH",
+        "dependsOn": []
+      },
+      {
+        "order": 4,
+        "seq": "PRV-05",
+        "id": "Items2ADD-20261221143302-0db1abc3",
+        "type": "Items2ADD",
+        "wave": 0,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-01"
+        ]
+      },
+      {
+        "order": 5,
+        "seq": "PRV-04",
+        "id": "Bug-20261221143302-f211b07e",
+        "type": "Bug",
+        "wave": 0,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-03"
+        ]
+      },
+      {
+        "order": 6,
+        "seq": "PRV-06",
+        "id": "Bug-20261221143302-1c2d39d8",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 7,
+        "seq": "PRV-07",
+        "id": "Bug-20261221143302-dea0c21a",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 8,
+        "seq": "PRV-08",
+        "id": "Bug-20261221143302-606fff0e",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 9,
+        "seq": "PRV-09",
+        "id": "Bug-20261221143302-90ea29fb",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 10,
+        "seq": "PRV-10",
+        "id": "Bug-20261221143302-b4c97312",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-01"
+        ]
+      },
+      {
+        "order": 11,
+        "seq": "PRV-11",
+        "id": "Bug-20261221143302-560cbf7c",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 12,
+        "seq": "PRV-12",
+        "id": "Bug-20261221143302-2814d8be",
+        "type": "Bug",
+        "wave": 1,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-01"
+        ]
+      },
+      {
+        "order": 13,
+        "seq": "PRV-14",
+        "id": "Bug-20261221143302-ea20e555",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-05"
+        ]
+      },
+      {
+        "order": 14,
+        "seq": "PRV-15",
+        "id": "Bug-20261221143302-88fde852",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-01",
+          "PRV-02",
+          "PRV-14"
+        ]
+      },
+      {
+        "order": 15,
+        "seq": "PRV-27",
+        "id": "Bug-20261221143302-067d62d6",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "HIGH",
+        "dependsOn": []
+      },
+      {
+        "order": 16,
+        "seq": "PRV-19",
+        "id": "Bug-20261221143302-e1ffcee4",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-01"
+        ]
+      },
+      {
+        "order": 17,
+        "seq": "PRV-20",
+        "id": "Bug-20261221143302-bc882cce",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-02"
+        ]
+      },
+      {
+        "order": 18,
+        "seq": "PRV-21",
+        "id": "Bug-20261221143302-0e81e86e",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "MEDIUM",
+        "dependsOn": []
+      },
+      {
+        "order": 19,
+        "seq": "PRV-22",
+        "id": "Bug-20261221143302-c61aed3a",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-14",
+          "PRV-15"
+        ]
+      },
+      {
+        "order": 20,
+        "seq": "PRV-35",
+        "id": "Bug-20261221143302-73434a2d",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "MEDIUM",
+        "dependsOn": []
+      },
+      {
+        "order": 21,
+        "seq": "PRV-23",
+        "id": "Bug-20261221143302-1b8b50c6",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 22,
+        "seq": "PRV-36",
+        "id": "Bug-20261221143302-595fb92a",
+        "type": "Bug",
+        "wave": 2,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 23,
+        "seq": "PRV-13",
+        "id": "Bug-20261221143302-22206339",
+        "type": "Bug",
+        "wave": 3,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-01",
+          "PRV-07"
+        ]
+      },
+      {
+        "order": 24,
+        "seq": "PRV-16",
+        "id": "Bug-20261221143302-56a6a0ea",
+        "type": "Bug",
+        "wave": 3,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-15"
+        ]
+      },
+      {
+        "order": 25,
+        "seq": "PRV-17",
+        "id": "Bug-20261221143302-2df916f1",
+        "type": "Bug",
+        "wave": 3,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-10",
+          "PRV-16"
+        ]
+      },
+      {
+        "order": 26,
+        "seq": "PRV-18",
+        "id": "Bug-20261221143302-8942f2a2",
+        "type": "Bug",
+        "wave": 3,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-01",
+          "PRV-12"
+        ]
+      },
+      {
+        "order": 27,
+        "seq": "PRV-24",
+        "id": "Bug-20261221143302-caac3e26",
+        "type": "Bug",
+        "wave": 3,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-09",
+          "PRV-16"
+        ]
+      },
+      {
+        "order": 28,
+        "seq": "PRV-25",
+        "id": "Bug-20261221143302-8a592d2d",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "MEDIUM",
+        "dependsOn": []
+      },
+      {
+        "order": 29,
+        "seq": "PRV-30",
+        "id": "Items2ADD-20261221143302-9a343715",
+        "type": "Items2ADD",
+        "wave": 4,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-25"
+        ]
+      },
+      {
+        "order": 30,
+        "seq": "PRV-26",
+        "id": "Bug-20261221143302-bf62135a",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-14",
+          "PRV-25"
+        ]
+      },
+      {
+        "order": 31,
+        "seq": "PRV-31",
+        "id": "Bug-20261221143302-0941e875",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "MEDIUM",
+        "dependsOn": []
+      },
+      {
+        "order": 32,
+        "seq": "PRV-32",
+        "id": "Bug-20261221143302-5a347c3b",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "MEDIUM",
+        "dependsOn": [
+          "PRV-30"
+        ]
+      },
+      {
+        "order": 33,
+        "seq": "PRV-28",
+        "id": "Bug-20261221143302-b92f693b",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 34,
+        "seq": "PRV-29",
+        "id": "Bug-20261221143302-2ad19cce",
+        "type": "Bug",
+        "wave": 4,
+        "priority": "LOW",
+        "dependsOn": [
+          "PRV-02"
+        ]
+      },
+      {
+        "order": 35,
+        "seq": "PRV-42",
+        "id": "Items2ADD-20261221143302-4bd31d26",
+        "type": "Items2ADD",
+        "wave": 4,
+        "priority": "LOW",
+        "dependsOn": [
+          "PRV-25"
+        ]
+      },
+      {
+        "order": 36,
+        "seq": "PRV-33",
+        "id": "Bug-20261221143302-2b9c3f29",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "HIGH",
+        "dependsOn": [
+          "PRV-02",
+          "PRV-15"
+        ]
+      },
+      {
+        "order": 37,
+        "seq": "PRV-34",
+        "id": "Bug-20261221143302-6657d0d7",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "MEDIUM",
+        "dependsOn": []
+      },
+      {
+        "order": 38,
+        "seq": "PRV-39",
+        "id": "Bug-20261221143302-acd5d66a",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 39,
+        "seq": "PRV-40",
+        "id": "Items2ADD-20261221143302-40135969",
+        "type": "Items2ADD",
+        "wave": 5,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 40,
+        "seq": "PRV-37",
+        "id": "Bug-20261221143302-c49f6a63",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 41,
+        "seq": "PRV-38",
+        "id": "Bug-20261221143302-904a47c4",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "LOW",
+        "dependsOn": []
+      },
+      {
+        "order": 42,
+        "seq": "PRV-41",
+        "id": "Bug-20261221143302-1eea6576",
+        "type": "Bug",
+        "wave": 5,
+        "priority": "LOW",
+        "dependsOn": []
+      }
+    ],
+    "reviewedAt": "2026-12-21T14:33:02.0817620Z"
+  }
+}
