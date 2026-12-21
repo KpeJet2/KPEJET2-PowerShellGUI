@@ -5,7 +5,7 @@ This changelog is generated from VersionTag headers and commit history.
 
 ## Recent Changes
 
-- **2026-12-21** `feature:pipeline` `feature:self-review` `phase:discover` Full pipeline review (`PIPELINE-REVIEW-20261221`): 42 verified findings logged as OPEN pipeline items in the assessment phase (37 Bug, 5 Items2ADD) plus the umbrella planning item `ToDo-20261221143302-de0b61dd`. Each item carries `actionPlanning` metadata: wave, order, dependencies, domain, heterogeneity axis, evidence and verification. Implementation order and the critical path are in `docs/PIPELINE-REVIEW-20261221-ACTION-PLAN.md`. Pending step: run `Invoke-PipelineArtifactRefresh`, because `todo/_index.json`, `_bundle.js` and `_master-aggregated.json` were not regenerated.
+- **2026-12-21** `feature:pipeline` `feature:self-review` `phase:discover` Full pipeline review (`PIPELINE-REVIEW-20261221`): 42 findings logged as OPEN assessment items (37 Bug candidates, 5 Items2ADD) plus the umbrella planning item `ToDo-20261221143302-de0b61dd`. Each item carries `actionPlanning` metadata: wave, order, dependencies, domain, heterogeneity axis, evidence and verification. Reproduce findings before changing code; implementation order, tracking status and the critical path are in `docs/PIPELINE-REVIEW-20261221-ACTION-PLAN.md`. The derived artifacts were not regenerated; assess refresh under PRV-24 after its prerequisites.
 
 - **2026-12-15** `feature:stability` `feature:pipeline` Keep logger status objects out of scheduler results and evaluate WinForms smoke-test gates during Pester discovery. The regression checks now compare the returned duration with history and exercise widget helpers with isolated fixtures and their actual parameters.
 

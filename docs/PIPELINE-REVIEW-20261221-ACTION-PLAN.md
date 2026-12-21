@@ -7,7 +7,7 @@
 
 - **Review reference:** `PIPELINE-REVIEW-20261221`
 - **Scope:** CI workflows (`.github/workflows/*.yml`), the CronAiAthon modules (Pipeline, Scheduler, BugTracker, ErrorLinker, EventLog, PipelineFlowGraph), 25 pipeline orchestration and todo scripts, pipeline tests, and the live pipeline data (`config/cron-aiathon-pipeline.json`, `todo/QUEUES-ToDo/**`, `todo/_index.json`).
-- **Findings logged:** 42 verified issues (14 HIGH, 18 MEDIUM, 10 LOW; 37 Bug, 5 Items2ADD), plus one umbrella planning item, `ToDo-20261221143302-de0b61dd`.
+- **Findings logged:** 42 assessment records (14 HIGH, 18 MEDIUM, 10 LOW; 37 Bug candidates, 5 Items2ADD), plus one umbrella planning item, `ToDo-20261221143302-de0b61dd`. These are not approved fixes; reproduce each finding against the current code before changing it. The titles, counts and proposed fixes below describe the original review, not confirmed current behavior.
 - **Where they are logged:** Each item is in the registry list for its type and has a mirrored queue file at `todo/QUEUES-ToDo/<prefix>/<id>.json`. Items use status `OPEN`, `outlinePhase: assessment`, `source: Subagent` and `suggestedBy: GitHub-Copilot`. Each one carries an `actionPlanning` object with wave, recommended order, dependencies, the items it blocks, integration domain, heterogeneity axis, effort, risk, evidence (`file:line`), suggested fix and verification.
 - **Method:** Static code review plus Python analysis of registry and queue data. PowerShell was not available on the review host, so no script was executed. Each reported issue was re-checked against the cited lines. One reported issue was rejected as a false positive: `Invoke-PipelineItemRecycle` does call `ShouldProcess` at `:913`. Claims that `Join-Path` children with backslashes fail on Linux were downgraded to a lint item (PRV-42), because the PowerShell filesystem provider normalises separators.
 
@@ -19,10 +19,15 @@ $review = @(Get-PipelineItems -WorkspacePath . | Where-Object {
     $_.PSObject.Properties['actionPlanning'] -and $_.actionPlanning.reviewRef -eq 'PIPELINE-REVIEW-20261221'
 }) | Sort-Object { [int]$_.actionPlanning.order }
 $review | Select-Object @{n='Order';e={$_.actionPlanning.order}}, @{n='Seq';e={$_.actionPlanning.seq}}, id, priority, @{n='Wave';e={$_.actionPlanning.wave}}, title
-# After this review is accepted, move the first wave to PLANNED:
-# $review | Where-Object { $_.actionPlanning.wave -eq 0 } | ForEach-Object { Update-PipelineItemStatus -WorkspacePath . -ItemId $_.id -NewStatus PLANNED }
-Invoke-PipelineArtifactRefresh -WorkspacePath .   # rebuilds _index.json, _bundle.js and _master-aggregated.json, which were not refreshed when these items were logged
 ```
+
+The derived artifacts were not refreshed when these records were logged. Treat refresh as data-changing work under PRV-24, after its prerequisites and the safeguards in section 8.
+
+### Tracking and disposition
+
+[Tracker #84](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/84) remains open until every finding has a recorded disposition, not merely until this plan is merged. Record the owner, decision and current-code reproduction or other verification evidence in the linked sub-issue for each finding. A finding may be rejected or deferred with evidence; do not assume the proposed fix is approved.
+
+As of 2026-12-21, the existing Wave 0 sub-issues are [PRV-03 #85](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/85), [PRV-01 #87](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/87), [PRV-02 #88](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/88), [PRV-05 #89](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/89) and [PRV-04 #90](https://github.com/KpeJet2/KPEJET2-PowerShellGUI/issues/90). The other 37 findings still need linked sub-issues; their ordered assessment records are listed below. Do not treat an unlinked record as a recorded disposition.
 
 ## 3. Ordering principles
 
@@ -160,8 +165,8 @@ This is the longest dependency chain: schema, then contract tests, then queue-aw
 
 ## 9. Reflection
 
-- **Objective:** Find and log every verifiable pipeline defect, with enough metadata to sequence implementation.
-- **Outcome:** 42 issues logged with dependency-ordered waves; the critical path and heterogeneity axes are explicit.
-- **Defects prevented:** Reviewer claims were re-verified against code. One false positive was rejected, and Linux path-separator claims were downgraded after accounting for provider normalisation.
+- **Objective:** Identify pipeline findings for assessment, with enough metadata to sequence implementation.
+- **Outcome:** 42 assessment records logged with dependency-ordered waves; the critical path and heterogeneity axes are explicit.
+- **Defects prevented:** Claims were checked statically against code. One false positive was rejected, and Linux path-separator claims were downgraded after accounting for provider normalisation.
 - **Possible gaps:** The review could not run anything because PowerShell was unavailable on the host. Runtime-only defects, such as Pester failures and timing races, need confirmation in the PRV-05 and PRV-30 lanes.
 - **Next safeguards:** The schema test (PRV-01), the registry/queue integrity CI check (PRV-16) and the index-freshness check (PRV-24) would have caught most of the data drift found here.
