@@ -7,17 +7,17 @@
   "properties": {
     "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
     "type": { "type": "string", "enum": ["FeatureRequest", "Bug", "Items2ADD", "Bugs2FIX", "ToDo"] },
-    "title": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "\\S" },
     "description": { "type": "string", "maxLength": 65536 },
     "status": { "type": "string", "enum": ["OPEN", "PLANNED", "IN_PROGRESS", "TESTING", "BLOCKED", "DONE", "CLOSED", "PENDING_APPROVAL", "AUTO_APPROVED", "FAILED"] },
     "priority": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
-    "category": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "category": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S" },
     "created": { "type": "string", "format": "date-time" },
     "modified": { "type": "string", "format": "date-time" },
     "affectedFiles": {
       "type": "array",
       "maxItems": 128,
-      "items": { "type": "string", "minLength": 1, "maxLength": 1024 }
+      "items": { "type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^(?![\\\\/]|[A-Za-z]:)(?!.*(?:^|[\\\\/])\\.\\.(?:[\\\\/]|$))(?!.*://)(?!.*[\\u0000-\\u001f])(?=.*\\S).+$" }
     }
   },
   "additionalProperties": true,

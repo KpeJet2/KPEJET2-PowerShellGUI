@@ -321,5 +321,72 @@ A change is done when:
 - release and reflection artifacts exist
 - integration and reporting outputs are updated where relevant
 
+## 13. Advisory pipeline item contract
+
+`feature:pipeline` `feature:data` `feature:observability`
+
+The canonical item shape is described by `config/schemas/pipeline-item.schema.json`.
+Required fields are `id`, `type`, `title`, `status`, `priority`, `category`,
+`created`, and `modified`. IDs are 1-128 ASCII letters, digits, dot, underscore
+or hyphen, beginning with a letter or digit. Titles are 1-512 characters;
+categories are 1-128; descriptions are optional and at most 65,536. Required
+text cannot be whitespace. The schema lists the allowed types, statuses, and
+priorities. `created` and `modified` are ISO 8601 date-times with an explicit
+timezone. Optional `affectedFiles` is an array of at most 128 workspace-relative
+references, each 1-1,024 characters, with no absolute path, URI, control
+character or `..` path segment. References are identifiers, not proof that a
+file exists; do not resolve or open them without separate path safety checks.
+Other properties remain allowed.
+
+The intended owner of registry and mirrored item writes is
+`modules/CronAiAthon-Pipeline.psm1`: `Add-PipelineItem` for creation and the
+module's lifecycle commands, including `Update-PipelineItemStatus`, for updates.
+This is the target ownership contract, not a claim that existing scripts
+already comply. The current write format and other writers are unchanged;
+centralizing and locking all writes is follow-up work.
+
+`Test-PipelineItemSchema` reads a copy and returns `valid`, a normalized
+contract-field `item`, and structured `issues`. It accepts `todo_id` for `id`;
+`detail` for `description`; `created_at` or `createdAt` for `created`;
+`modified_at`, `modifiedAt`, or `lastUpdated` for `modified`; and `affects`
+or `file_refs` for `affectedFiles`. A legacy single file string becomes a
+one-element array; `TodoItem` becomes `ToDo`. Type and state aliases use the
+existing module normalizers; priority is case-insensitive. Aliases are checked
+in the order listed after the canonical name. Conflicting values are reported
+as `ambiguous-alias`, not silently treated as valid; equivalent timezone-aware
+timestamps represent the same instant. No missing field is inferred from a
+file name or defaulted. `notes` is not a description alias because it can
+contain independent information. Improvement records without a type, category,
+or timestamp are reported, even though their other legacy fields are readable.
+Unknown extension fields are preserved in source but omitted from the
+normalized projection. Never persist that projection as a replacement record.
+
+Run the read-only inventory from the repository root:
+
+```powershell
+$report = & ./scripts/Get-PipelineItemContractReport.ps1
+$report | Select-Object contract, mode, itemsChecked, invalidItems, findingsCount, counts
+$report.findings | Where-Object code -eq 'ambiguous-alias'
+```
+
+The report covers the five registry lists and every JSON file in
+`todo/QUEUES-ToDo` recursively. Registry and queue mirrors are counted
+separately. Malformed JSON and non-item artifacts are reported, not discarded.
+`invalidItems` counts inspected objects with findings; malformed JSON and
+invalid registry lists are findings but are not counted as inspected items.
+The checked-in `config/pipeline-item-contract-baseline.json` is a snapshot of
+the cited source revision, not an enforcement threshold. Compare counts and
+inspect individual findings before any future ratchet; no CI gate or automatic
+rewrite is enabled. Re-run after data changes rather than assuming counts are
+stable. PS 7.6 is the primary runtime; the implementation avoids PS7-only
+syntax and uses a PS5.1 JSON parsing fallback. PS5.1 runtime verification remains
+necessary on a Windows host.
+
+Reflection: the goal was a shared read-only contract before migration. Historical
+absolute file references and incomplete improvement records remain visible
+rather than being silently repaired. Focused compatibility and non-mutation
+tests guard the reader; later ownership and migration work must address the
+remaining baseline before enforcement.
+
 
 

@@ -1,0 +1,22 @@
+{
+  "contract": "CronAiAthon-Pipeline/item-1",
+  "mode": "report-only",
+  "sourceRevision": "5613e1e434a2486cd0fc735a2f04085e4bc88775",
+  "scope": "Registry item lists and all JSON files under todo/QUEUES-ToDo; mirrors counted separately.",
+  "itemsChecked": 2733,
+  "invalidItems": 1767,
+  "findingsCount": 1879,
+  "counts": {
+    "ambiguous-alias:created": 22,
+    "ambiguous-alias:id": 1,
+    "ambiguous-alias:modified": 20,
+    "invalid-format:created": 9,
+    "invalid-object": 1,
+    "invalid-reference:affectedFiles": 1658,
+    "missing:category": 9,
+    "missing:created": 10,
+    "missing:modified": 66,
+    "missing:type": 9,
+    "size:title": 74
+  }
+}
