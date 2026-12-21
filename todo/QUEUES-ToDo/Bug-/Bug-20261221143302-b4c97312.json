@@ -1,0 +1,99 @@
+{
+  "id": "Bug-20261221143302-b4c97312",
+  "type": "Bug",
+  "title": "Status state machine inconsistencies: unknown status bypasses validation; recycle allows DONE->PENDING_APPROVAL that Test-StatusTransition forbids; writers emit 'IN-PROGRESS'",
+  "description": "Test-StatusTransition returns $true for any unknown current status. Invoke-PipelineItemRecycle uses its own allow-list, which disagrees with the transition table. Scripts write the non-canonical hyphenated form. Impact: Malformed states stay in the data, and the same transition is legal in one code path and illegal in another. Evidence: modules/CronAiAthon-Pipeline.psm1:721 if (-not $validTransitions.ContainsKey($CurrentStatus)) { return $true }; modules/CronAiAthon-Pipeline.psm1:713 'DONE' = @('CLOSED','IN_PROGRESS') vs :906 recycle $allowed includes 'DONE' -> PENDING_APPROVAL; scripts/Invoke-PipelineProcess20.ps1:157,259 status = 'IN-PROGRESS'. Suggested fix: Keep one exported transition table that includes the recycle edges. Reject unknown current statuses unless -Force or a migration path is used. Export canonical status constants. Verify: Run a table-driven Pester test over every (from, to) pair for both Update-PipelineItemStatus and recycle.",
+  "priority": "MEDIUM",
+  "status": "OPEN",
+  "source": "Subagent",
+  "category": "data-validation",
+  "suggestedBy": "GitHub-Copilot",
+  "affectedFiles": [
+    "modules/CronAiAthon-Pipeline.psm1",
+    "scripts/Invoke-PipelineProcess20.ps1"
+  ],
+  "sinId": "",
+  "sinPattern": "",
+  "parentId": "",
+  "created": "2026-12-21T14:33:02.0817620Z",
+  "modified": "2026-12-21T14:33:02.0817620Z",
+  "acknowledged": null,
+  "plannedAt": null,
+  "executedAt": null,
+  "completedAt": null,
+  "sessionModCount": 1,
+  "executionAgent": "",
+  "executionMethod": "",
+  "tags": [
+    "review:PIPELINE-REVIEW-20261221",
+    "prv:PRV-10",
+    "wave:1",
+    "feature:pipeline",
+    "phase:discover",
+    "domain:state-machine",
+    "hetero:schema"
+  ],
+  "notes": "PIPELINE-REVIEW-20261221 PRV-10 | wave 1 (Core module correctness) | recommended order 10/42 | dependsOn: PRV-01 (Items2ADD-20261221143302-b9a118b1) | umbrella: ToDo-20261221143302-de0b61dd",
+  "linkedBugs": [],
+  "linkedFeatures": [],
+  "result": null,
+  "outlineTag": "OUTLINE-PROTO-v0",
+  "outlinePhase": "assessment",
+  "outlineVersion": "v0",
+  "bugReferrals": [],
+  "bugResurfaced": false,
+  "firstSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "lastSeenAt": "2026-12-21T14:33:02.0817620Z",
+  "implementedAt": null,
+  "reopenedAt": null,
+  "fixesImplementedCount": 0,
+  "filesFixedCount": 0,
+  "filesRemainingCount": 0,
+  "countermeasures": [],
+  "bugHistory": [],
+  "recyclable": false,
+  "recycleCount": 0,
+  "recycleVersion": 0,
+  "recycleHistory": [],
+  "recycleAttempts": [],
+  "currentAttemptId": null,
+  "planMetadata": null,
+  "implementationMetadata": null,
+  "approvalHistory": [],
+  "approvalState": "NOT_REQUIRED",
+  "reapprovedAt": null,
+  "actionPlanning": {
+    "reviewRef": "PIPELINE-REVIEW-20261221",
+    "seq": "PRV-10",
+    "umbrellaId": "ToDo-20261221143302-de0b61dd",
+    "wave": 1,
+    "waveName": "Core module correctness",
+    "order": 10,
+    "dependsOn": [
+      "PRV-01"
+    ],
+    "dependsOnIds": [
+      "Items2ADD-20261221143302-b9a118b1"
+    ],
+    "blocks": [
+      "PRV-17"
+    ],
+    "blocksIds": [
+      "Bug-20261221143302-2df916f1"
+    ],
+    "onCriticalPath": false,
+    "integrationDomain": "state-machine",
+    "heterogeneityAxis": "schema",
+    "effort": "S",
+    "implementationRisk": "MEDIUM",
+    "evidence": [
+      "modules/CronAiAthon-Pipeline.psm1:721 if (-not $validTransitions.ContainsKey($CurrentStatus)) { return $true }",
+      "modules/CronAiAthon-Pipeline.psm1:713 'DONE' = @('CLOSED','IN_PROGRESS') vs :906 recycle $allowed includes 'DONE' -> PENDING_APPROVAL",
+      "scripts/Invoke-PipelineProcess20.ps1:157,259 status = 'IN-PROGRESS'"
+    ],
+    "suggestedFix": "Keep one exported transition table that includes the recycle edges. Reject unknown current statuses unless -Force or a migration path is used. Export canonical status constants.",
+    "verification": "Run a table-driven Pester test over every (from, to) pair for both Update-PipelineItemStatus and recycle.",
+    "reviewedAt": "2026-12-21T14:33:02.0817620Z",
+    "reviewMethod": "static code review + registry/queue data analysis (pwsh unavailable in review host; no runtime execution)"
+  }
+}
